@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setups &amp; Infra: version B</title>
+<style>
+body{margin:0;background:#0c131e;color:#eff5f9;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:auto;padding:32px 20px 120px}
+h1{margin:0 0 16px;font-size:26px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{padding:9px 16px;border:1px solid #254050;border-radius:22px;background:none;color:#a4b7c8;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:#60e0d9;color:#eff5f9}
+@media(max-width:700px){main{padding:20px 0 90px}h1,.tabs{margin-left:16px;margin-right:16px}.tabs button{padding:7px 12px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Setups &amp; Infra</h1>
+<div class="tabs" role="tablist" aria-label="Setups and infrastructure">
+<button type="button" role="tab" data-scene="agentic">My agentic dev setup</button>
+<button type="button" role="tab" data-scene="apps">Agent-app infrastructure</button>
+<button type="button" role="tab" data-scene="scale">CarePath: scalable infra</button>
+</div>
+<div id="view"></div>
+</main>
+<script type="module">
+import {mount} from './main.js';
+const view = document.getElementById('view'), tabs = [...document.querySelectorAll('[data-scene]')];
+const mark = id => tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.scene === id)));
+const first = location.hash.slice(1) || 'agentic';
+mark(first);
+try {
+  const infra = window.infra = mount(view, {scene: first});
+  tabs.forEach(tab => tab.addEventListener('click', () => { mark(tab.dataset.scene); infra.setScene(tab.dataset.scene); }));
+} catch (error) {
+  view.textContent = `No 3D here: ${error.message}`;
+}
+</script>
+</body>
+</html>
