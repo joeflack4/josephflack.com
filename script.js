@@ -237,13 +237,13 @@ const setups = [
   },
   {
     id: 'apps', name: 'Agent-app infrastructure', image: 'agent-apps', size: [1160, 640], phoneSize: [380, 870],
-    alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use the Jev decision model and an LLM on Hugging Face.',
+    alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use an LLM on Hugging Face. CarePath, and optionally SpeechCraft, also call the Jev decision model.',
     caption: ''
   },
   {
     id: 'scale', name: 'CarePath: scalable infra', image: 'carepath-aws', size: [1160, 760], phoneSize: [380, 1180],
     alt: 'CarePath on AWS: CloudFront and a load balancer lead to a Kubernetes cluster with the app, Temporal-driven agents that call Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and Postgres. Terraform builds it.',
-    caption: 'Tested on AWS in December 2026, without the public CloudFront entrance. The live demo runs a simpler setup.'
+    caption: 'Tested on AWS in December 2026. The CloudFront entrance (dashed) was designed but not deployed. The live demo runs a simpler setup.'
   }
 ];
 // Temporary: Joe is comparing two interactive versions with the diagrams.
