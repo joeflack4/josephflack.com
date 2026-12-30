@@ -23,7 +23,7 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 - Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
 - Edit the header template at the end of `script.js` to change the site name or navigation on every page.
 - Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut logo from `docs/assets/logo.jpeg` in that project, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
-- Screenshot candidates for Seekr and CarePath are in `media/seekr/portfolio-screenshots/` and `media/carepath/portfolio-screenshots/` in the content repo. Copy a selected image into `assets/` and update the corresponding project entry when using one.
+- Screenshot candidates for Seekr, CarePath and VizPilot are in `media/<project>/portfolio-screenshots/` in the content repo. The CarePath and VizPilot images are optimized copies of `carepath-screens1.png` and `vizpilot-screen.png` there. Copy a selected image into `assets/` and update the corresponding project entry when using one.
 
 ## Production deploys
 

@@ -6,7 +6,7 @@ const projects = [
     introduction: 'A Gmail client that lets you review your inbox in groups and run your own AI workflows from the messages that need them.',
     features: 'Gmail labels become collapsible groups you can work through in batches. Suggested labels stay in a review queue until you approve them. You can reply inline, act on several messages at once, or run a Claude skill such as drafting a follow-up from a thread.',
     implementation: 'A React and TypeScript frontend uses TanStack Query to talk to a Python and FastAPI backend. Each hosted instance runs as a single service, with PostgreSQL and psycopg storing message metadata and preferences. The Gmail API supplies full message bodies on demand, with mailbox access granted through OAuth 2.0 with PKCE.',
-    repo: 'joeflack4/winnowbox', action: 'Open Winnowbox',
+    repo: 'joeflack4/winnowbox', action: 'Live app',
     extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@winnowbox'}]
   },
   {
@@ -14,20 +14,21 @@ const projects = [
     summary: 'Permission-aware agent infrastructure',
     image: 'multipaas.png', alt: 'MultiPaaS demo dashboard with agent runs, approvals and costs',
     introduction: 'A platform for putting agents inside existing apps, with rules for what they can do and a record of what they actually did.',
+    overview: 'MultiPaaS is an agent framework. It has libraries in Python and Node, a slot-in microservice for any app, and a control center UI.',
     features: 'Apps keep their own users, data and screens while MultiPaaS handles model calls and tool execution. Each app can set spending limits and require human approval for specific actions. The Control Center gives operators one place to check deployment health, watch costs, review approvals and trace failed runs.',
     implementation: 'Each app instance gets its own deployment of the Python and FastAPI agent service, built with Pydantic AI, plus its own PostgreSQL database, credentials and policies. The separate Control Center uses React, TypeScript, Node.js, Express and PostgreSQL. A Python library can embed the engine directly, and the Node.js and TypeScript SDK connects apps to a deployed service and exposes app actions as tools.',
-    repo: 'joeflack4/MultiPaaS', restricted: true, live: 'multipaas-demo',
-    action: 'View demo (sign-in required)',
+    repo: 'joeflack4/MultiPaaS', live: 'multipaas-demo',
+    action: 'Control Panel Demo',
     extraLinks: [{label: 'Documentation', url: 'https://multipaas.jf4.dev/docs/'}]
   },
   {
     slug: 'vizpilot', name: 'VizPilot', category: 'Data visualization',
     summary: 'Explore data through guided visualization',
-    image: 'vizpilot.png', alt: 'VizPilot assistant refining a population chart by continent',
+    image: 'vizpilot.webp', alt: 'VizPilot assistant beside a sunburst chart of city populations in Africa',
     introduction: 'Explore a dataset by clicking through chart controls or asking for a change in plain language. Either way, you can step back through every edit.',
     features: 'Upload a CSV, TSV or JSON file and see which chart types fit its columns and why. The assistant can explain a chart or change its grouping, measure or filters using the same actions as the editor. You can publish a read-only chart while keeping the source dataset private.',
     implementation: 'The TypeScript app uses React for the editor, D3 and Observable Plot for rendering, and an Express API backed by PostgreSQL. The shared VizKit library defines chart types and actions for both the editor and assistant. Guests can keep their work in their browser, and a dedicated MultiPaaS service runs the hosted assistant.',
-    repo: 'jiggie-labs/vizpilot', action: 'Try VizPilot'
+    repo: 'jiggie-labs/vizpilot', action: 'Live app'
   },
   {
     slug: 'speechcraft', name: 'SpeechCraft', category: 'Games / AI',
@@ -42,11 +43,11 @@ const projects = [
   {
     slug: 'carepath', name: 'CarePath', category: 'Health tech',
     summary: 'AI-powered health record experience',
-    image: 'carepath.png', alt: 'CarePath growth chart inside a health record',
+    image: 'carepath.webp', alt: 'CarePath chat answer about a visit, the help assistant and a potassium trend in the lab results',
     introduction: 'A health-record demo where patients can ask questions about the same record that drives their charts, and clinic staff can see the evidence behind a proposed correction.',
     features: 'Growth charts, labs, the clinical timeline and chat all draw from the same FHIR R4 record. Incoming HL7 v2 lab messages feed the record. A clinic agent can investigate a rejected result, show its evidence, ask staff to approve a correction and verify that the change reached the record.',
     implementation: 'The public demo serves a React and TypeScript interface alongside Python and FastAPI APIs, with synthetic records. Terraform defines a separate AWS deployment: chat and data APIs run on Amazon EKS with MongoDB, and agent workers use Temporal backed by Amazon RDS for PostgreSQL and call Amazon Bedrock for inference. CloudFront serves the frontend from a private S3 bucket and routes API traffic through an internal Application Load Balancer. Amazon ECR stores container images, and Systems Manager Parameter Store holds configuration and secrets.',
-    repo: 'joeflack4/CarePath', action: 'Explore the demo'
+    repo: 'joeflack4/CarePath', action: 'Demo'
   },
   {
     slug: 'content-desk', name: 'Content Desk', category: 'Publishing',
@@ -55,7 +56,7 @@ const projects = [
     introduction: 'A publishing workspace for turning one idea into a coordinated set of articles, social posts and videos, with the drafts and decisions in one place.',
     features: 'Group related posts into publishing batches, set their order and edit the copy for each platform. The desk flags missing links, unfinished notes and posts that exceed platform limits. You can link ideas to GitHub issues or use the local Claude Code chat to request edits with an undo option.',
     implementation: 'A React and TypeScript interface uses TanStack Table and talks to a Python and FastAPI backend with SQLAlchemy and Alembic. The local app works with Markdown files in a Git repository and uses SQLite. The hosted edition runs as a single service with separate PostgreSQL schemas for each team and an optional GitHub App integration.',
-    repo: 'joeflack4/content-desk', action: 'Open Content Desk'
+    repo: 'joeflack4/content-desk', action: 'Live app'
   },
   {
     slug: 'genonaut', name: 'Genonaut', category: 'Creative tools', catalogOnly: true,
@@ -72,7 +73,7 @@ const projects = [
     introduction: 'Turn the jobs you are actually considering into a map of related roles, and see which skills those jobs ask for most.',
     features: 'Import a spreadsheet, sync a Google Sheet or paste a job link. A role-family map groups related postings, while full-text search helps you find specific jobs. Skill-gap reports compare your skills with the requirements across your search or within a particular kind of role.',
     implementation: 'The Python app runs as a single FastAPI service with Jinja templates and a PostgreSQL database. Scikit-learn uses TF-IDF and k-means to group postings, then t-SNE to lay them out on a two-dimensional map. PostgreSQL row-level security keeps each account’s imports and results separate.',
-    repo: 'joeflack4/job-hunt', restricted: true, action: 'Open Seekr'
+    repo: 'joeflack4/job-hunt', restricted: true, action: 'Live app'
   },
   {
     slug: 'xformtest', name: 'XFormTest', category: 'Testing tools', catalogOnly: true,
@@ -87,7 +88,7 @@ const projects = [
 const grid = document.getElementById('grid');
 const page = grid.dataset.page;
 function renderProject(project) {
-  const {slug, name, category, summary, image, alt, introduction, features, implementation,
+  const {slug, name, category, summary, image, alt, introduction, overview, features, implementation,
     repo, restricted, live, action, actionUrl = `https://jf4.dev/${live || slug}`, extraLinks = []} = project;
   const preview = `<img src="assets/${image}" alt="${alt}">`;
   if (!page) {
@@ -108,6 +109,7 @@ function renderProject(project) {
     </div>
     <div class="project-description">
       <p class="eyebrow">${category}</p>
+      ${overview ? `<p>${overview}</p>` : ''}
       <p>${features}</p>
       <p>${implementation}</p>
     </div>`;
