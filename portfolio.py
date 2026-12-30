@@ -29,7 +29,7 @@ class Page(HTMLParser):
             self.cards += 1
         if tag == "img" and ("alt" not in attrs or not attrs.get("src")):
             raise SystemExit("Image needs src and alt attributes")
-        for key in ("src", "href"):
+        for key in ("src", "srcset", "href"):
             if attrs.get(key):
                 self.refs.add(attrs[key])
 

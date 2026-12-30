@@ -228,3 +228,25 @@ header.innerHTML = `<div class="brand">
     <a href="${home}#about">Bio</a>
     <a href="mailto:joeflack4@gmail.com">Contact</a>
   </nav>`;
+
+const setupTabs = document.getElementById('setup-tabs');
+if (setupTabs) {
+  const tabs = [...setupTabs.children];
+  const select = tab => tabs.forEach(other => {
+    const selected = other === tab;
+    other.setAttribute('aria-selected', selected);
+    other.tabIndex = selected ? 0 : -1;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+  });
+  setupTabs.addEventListener('click', event => {
+    const tab = event.target.closest('[role=tab]');
+    if (tab) select(tab);
+  });
+  setupTabs.addEventListener('keydown', event => {
+    const step = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+    if (!step) return;
+    const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length];
+    select(next);
+    next.focus();
+  });
+}

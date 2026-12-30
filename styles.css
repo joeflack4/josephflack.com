@@ -37,16 +37,94 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   padding-bottom: 68px;
 }
 
-.canvas[data-layout=sticker] #about {
-  min-height: calc(120svh - 56px);
-  padding-block: 77px 96px;
+/* Home sections share the spacing between Featured Projects and the bio, which grows with the window. */
+.shell {
+  --section-top: max(127px, calc(60svh - 413px));
 }
 
-.catalog:has(.github-more) {
+.canvas[data-layout=sticker] #about {
+  min-height: 0;
+  padding-block: var(--section-top) 68px;
+}
+
+.setups,
+.all-projects {
+  padding-block: var(--section-top) 68px;
+  border-top: 1px solid var(--edge);
+}
+
+.setups {
+  scroll-margin-top: 12px;
+}
+
+.setups h2 {
+  margin: 0 0 24px;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+
+.setup-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.setup-tabs button {
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.setup-tabs button:hover {
+  color: var(--ink);
+}
+
+.setup-tabs button[aria-selected=true] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.setup {
+  margin: 0;
+}
+
+.setup img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: auto;
+}
+
+.setup figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.all-projects {
+  padding-bottom: var(--section-top);
+}
+
+.all-projects .banner-link {
+  justify-content: center;
+  width: min(100%, calc(clamp(822px, 72.3vw, 1145px) * .533));
+  margin-top: 0;
+  text-align: center;
+}
+
+.catalog:has(.banner-link) {
   padding-bottom: 163px;
 }
 
-.github-more {
+.banner-link {
   display: flex;
   align-items: center;
   gap: 20px;
@@ -62,13 +140,13 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   transition: border-color 160ms ease;
 }
 
-.github-more:hover,
-.github-more:focus-visible {
+.banner-link:hover,
+.banner-link:focus-visible {
   border-color: var(--teal);
   text-decoration: none;
 }
 
-.github-more svg {
+.banner-link svg {
   flex: none;
   width: 38px;
   height: 38px;
@@ -322,17 +400,38 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
     font-size: 11px;
   }
 
-  .canvas[data-layout=sticker] #about {
-    padding-block: 86px;
+  .shell {
+    --section-top: 86px;
   }
 
-  .catalog:has(.github-more) {
+  .setups h2 {
+    font-size: 29px;
+  }
+
+  .setup-tabs {
+    gap: 0;
+  }
+
+  .setup-tabs button {
+    flex: 1;
+    padding: 10px 4px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .catalog:has(.banner-link) {
     padding-bottom: 71px;
   }
 
-  .github-more {
+  .banner-link {
     width: 100%;
     padding: 26px 24px;
+  }
+}
+
+@media(max-width: 900px) {
+  .setup img {
+    max-width: 480px;
   }
 }
 
