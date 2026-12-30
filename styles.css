@@ -37,6 +37,107 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   padding-bottom: 68px;
 }
 
+.invite {
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  margin: auto;
+  padding: 32px 28px 28px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  text-align: center;
+}
+
+.invite::backdrop {
+  background: rgb(5 9 15 / 72%);
+}
+
+.invite h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+}
+
+.invite p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.invite-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid #3b6173;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.invite-code code {
+  flex: 1;
+  color: var(--teal);
+  font: 600 20px/1.3 var(--mono);
+  user-select: all;
+}
+
+.invite-close,
+.invite-copy {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+}
+
+.invite-close:hover,
+.invite-copy:hover,
+.invite-copy.copied {
+  color: var(--teal);
+}
+
+.invite-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.invite svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.invite-copy .done,
+.invite-copy.copied .copy {
+  display: none;
+}
+
+.invite-copy.copied .done {
+  display: inline;
+}
+
+.invite-status {
+  display: block;
+  min-height: 22px;
+  color: var(--teal);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.invite .btn {
+  display: inline-block;
+  min-width: 120px;
+}
+
 /* Space between home sections, which grows with the window. A gap is this, plus the 69px that ends the section above. */
 .shell {
   --section-top: max(127px, calc(60svh - 413px));

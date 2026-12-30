@@ -23,6 +23,7 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 - The homepage diagrams in `assets/diagrams/` are drawn by `docs/diagrams/build.py`. Edit that script, run `python3 docs/diagrams/build.py` and commit the SVGs. Each diagram has a wide version and a compact one for windows up to 900px.
 - The Personal infrastructure section is rendered by `script.js` on the homepage and on `setups.html`, from the `setups` list. Each entry lists its 3D versions in `renders`, and those for small windows in `phoneRenders`. They live in `assets/infra/<version>/main.js` and are fetched only when a visitor switches on 3D. If one can't start, the diagram is shown instead.
 - `setups.html` holds the articles. The one whose `data-article` matches the selected tab is shown.
+- Add `inviteCode:` to a project to show the code in a popup before its app opens. The code is public, so change it here when it changes in the app.
 - Add `video: {id: '…'}` to a project to show a YouTube player in place of its image, with optional `start` seconds and `list` playlist ID. Keep `image`: it fills in while the player loads or if YouTube fails, and it's used on the homepage card.
 - Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
 - Edit the header template at the end of `script.js` to change the site name or navigation on every page.
