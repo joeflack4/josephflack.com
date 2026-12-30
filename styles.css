@@ -23,7 +23,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 .more,.back{color:var(--teal);font:600 15px var(--mono)}
 .more{display:block;width:fit-content;margin:30px auto 0}
 .more:hover,.back:hover{text-decoration:underline}
-.catalog{width:min(100%, max(760px, 67vw), 1060px);margin:auto;padding:44px 0 64px}
+.catalog{width:min(100%, max(822px, 72.3vw), 1145px);margin:auto;padding:44px 0 64px}
 .catalog h1,.catalog h2{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 24px}
 .catalog>.eyebrow+h1{margin-bottom:0}
 .detail{padding:44px 0;border-bottom:1px solid var(--edge)}
@@ -113,7 +113,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 .project-overview {
   --overview-gap: clamp(24px, 3.5vw, 52px);
   display: grid;
-  grid-template-columns: minmax(0, .41fr) minmax(0, .59fr);
+  grid-template-columns: minmax(0, 41fr) minmax(0, 68fr);
   align-items: center;
   gap: var(--overview-gap);
   padding-inline-start: var(--overview-gap);
@@ -122,7 +122,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 .project-overview img {
   display: block;
   width: 100%;
-  max-height: 564px;
+  max-height: 649px;
   object-fit: contain;
   object-position: right center;
   border: 1px solid var(--edge);
@@ -137,7 +137,6 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 }
 
 .project-description {
-  max-width: 78ch;
   margin: 25px 0;
   color: var(--muted);
   font-size: 16px;
