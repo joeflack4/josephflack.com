@@ -121,7 +121,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 
 [data-page=projects] .detail {
   counter-increment: project;
-  padding: 26px 0 44px;
+  padding: 26px 0 184px;
   border: 0;
 }
 
