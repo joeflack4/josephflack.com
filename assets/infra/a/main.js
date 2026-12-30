@@ -24,7 +24,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
 
 class View {
   constructor(container, links) {
-    this.links = links;   // {scene id: [{label, href}]}, shown beside the walks
+    this.links = links;   // {scene id: [{label, href, icon}]}, shown beside the walks
     this.calm = matchMedia('(prefers-reduced-motion: reduce)');
     this.root = el('div', 'infra-a');
     this.canvas = el('canvas', '', {tabIndex: 0});
@@ -201,7 +201,7 @@ class View {
       const b = el('button', 'pill', {type: 'button', innerHTML: PLAY, onclick: () => this.walk(walk, b)});
       b.append(walk.name); return b;
     });
-    const links = (this.links[this.id] || []).map(({label, href}) => el('a', 'pill', {textContent: label, href}));
+    const links = (this.links[this.id] || []).map(({label, href, icon = ''}) => el('a', 'pill', {innerHTML: label + icon, href}));
     this.say.hidden = true;
     this.tip.textContent = this.used ? '' : this.compact ? 'Swipe to turn. Tap elements to see more.' : 'Drag to turn. Click elements to see more.';
     this.bar.append(...links, ...this.plays, this.say, this.tip);
