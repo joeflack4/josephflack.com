@@ -37,14 +37,15 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   padding-bottom: 68px;
 }
 
-/* Home sections share the spacing between Featured Projects and the bio, which grows with the window. */
+/* Space between home sections, which grows with the window. A gap is this, plus the 69px that ends the section above. */
 .shell {
   --section-top: max(127px, calc(60svh - 413px));
 }
 
 .canvas[data-layout=sticker] #about {
+  --extra: calc((var(--section-top) + 69px) * .15);
   min-height: 0;
-  padding-block: var(--section-top) 68px;
+  padding-block: calc(var(--section-top) + var(--extra)) calc(68px + var(--extra));
 }
 
 .setups,
@@ -313,7 +314,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 }
 
 .all-projects {
-  padding-bottom: var(--section-top);
+  padding-block: calc(var(--section-top) + (var(--section-top) + 69px) * .5) calc(var(--section-top) * 1.5);
 }
 
 .all-projects .banner-link {
