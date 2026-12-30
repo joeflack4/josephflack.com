@@ -27,7 +27,8 @@ export default `
 .infra-a.compact .tip{width:100%;margin:0;text-align:center;order:-1}
 .infra-a.compact.reading .bar{visibility:hidden}
 .infra-a .pill{border:0;border-radius:999px;padding:9px 16px;background:#15293a;box-shadow:inset 0 0 0 1px #3b6173;font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,box-shadow .2s}
-.infra-a a.pill{color:var(--ink);text-decoration:none}
+.infra-a a.pill{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.infra-a a.pill svg{width:15px;height:15px;margin:0 0 0 8px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .infra-a .pill:hover{background:#1c374a;box-shadow:inset 0 0 0 1px var(--teal)}
 .infra-a .pill.main{background:var(--teal);color:#082026;box-shadow:none}
 .infra-a .pill.main:hover{background:#8bf0ea}

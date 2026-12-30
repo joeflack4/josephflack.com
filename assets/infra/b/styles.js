@@ -29,6 +29,8 @@ export const css = `
 .infra-b .actions{display:flex;flex-wrap:wrap;gap:8px}
 .infra-b .actions>*{pointer-events:auto;border:0;border-radius:999px;padding:9px 16px;background:#15293a;box-shadow:inset 0 0 0 1px #3b6173;font:600 14px/1.5 inherit;font-family:inherit;color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,box-shadow .2s}
 .infra-b .actions>:hover{background:#1c374a;box-shadow:inset 0 0 0 1px var(--teal)}
+.infra-b .actions a{display:inline-flex;align-items:center}
+.infra-b .actions a svg{width:15px;height:15px;margin-left:8px;stroke:var(--teal);stroke-width:2}
 .infra-b .actions .play{width:10px;height:11px;margin-right:8px;fill:var(--teal);stroke:none}
 .infra-b .foot{margin:0;color:var(--muted);font-size:13px}
 .infra-b.open .foot{opacity:0}

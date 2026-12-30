@@ -50,7 +50,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
     summary.textContent = data().summary;
     order = data().order || Object.keys(data().parts);
     foot.textContent = phone ? 'Swipe to turn. Tap elements to see more.' : 'Drag to turn. Click elements to see more.';
-    actions.replaceChildren(...(links[id] || []).map(({label, href}) => Object.assign(document.createElement('a'), {textContent: label, href})));
+    actions.replaceChildren(...(links[id] || []).map(({label, href, icon = ''}) => Object.assign(document.createElement('a'), {innerHTML: label + icon, href})));
     // The walkthroughs also start from here, without looking for their panel first
     for (const [partId, {demo}] of Object.entries(data().parts)) if (demo) {
       const button = make('button', '', actions);

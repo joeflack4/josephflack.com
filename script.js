@@ -307,7 +307,7 @@ if (setupSection && globalThis.window) {
     toggle.setAttribute('aria-checked', interactive);
     byId('setup-panel').setAttribute('aria-labelledby', `tab-${setup.id}`);
     byId('setup-caption').textContent = message || '';
-    byId('setup-links').innerHTML = interactive ? '' : linksOf(setup).map(({label, href}) => `<a href="${href}">${label}</a>`).join('');
+    byId('setup-links').innerHTML = interactive ? '' : linksOf(setup).map(({label, href}) => `<a href="${href}">${label}${openIcon}</a>`).join('');
     renderButtons.hidden = !interactive || renders().length < 2;
     renderButtons.innerHTML = renders().map((id, index) => `<button type="button" data-render="${id}" aria-pressed="${id === view}" aria-label="3D version ${index + 1}">${cubeIcon}#${index + 1}</button>`).join('');
     stage.hidden = !interactive;
@@ -336,7 +336,7 @@ if (setupSection && globalThis.window) {
     try {
       const {mount} = await import(`./assets/infra/${wanted}/main.js`);
       if (current !== request) return;
-      scene = mount(stage, {scene: setup.id, links: Object.fromEntries(setups.map(item => [item.id, linksOf(item)]))});
+      scene = mount(stage, {scene: setup.id, links: Object.fromEntries(setups.map(item => [item.id, linksOf(item).map(link => ({...link, icon: openIcon}))]))});
       stage.dataset.loading = false;
     } catch (error) {
       if (current !== request) return;
