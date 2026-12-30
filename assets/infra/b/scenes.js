@@ -116,7 +116,7 @@ function appLinks(id, jev) {
   return {
     [`${id}>${id}-back`]: {color: TEAL}, [`${id}-back>${id}-data`]: {color: TEAL},
     [`${id}-back>${id}-node`]: {color: AMBER, bend: [0, -.5, 0]}, [`${id}-node>${id}-gauge`]: {color: AMBER, dash: 6},
-    [`${id}-node>llm`]: {color: VIOLET, bend: [0, -.6, 0]}, ...(jev && {[`${id}-back>jev`]: {color: VIOLET, bend: [0, 1, 0], phoneBend: [0, 1.4, -2.5]}})
+    [`${id}-node>llm`]: {color: VIOLET, bend: [0, -.6, 0]}, ...(jev && {[`${id}-back>jev`]: {color: VIOLET, ...(jev === 'optional' && {dash: 8}), bend: [0, 1, 0], phoneBend: [0, 1.4, -2.5]}})
   };
 }
 const loop = id => [id, `${id}-back`, `${id}-node`, 'llm', `${id}-node`, `${id}-back`, id];
@@ -125,7 +125,7 @@ const apps = {
   view: {yaw: .1, pitch: .36}, phoneView: {yaw: .12, pitch: .16}, free: true,
   haze: [['llm', VIOLET, .13, .55], ['carepath-node', AMBER, .04, .5], ['vizpilot', TEAL, .07, .6]],
   disc: {radii: [3, 6, 9.4, 13], y: -4.8},
-  summary: 'The shared pattern behind Joe’s agent-powered apps. VizPilot, CarePath and SpeechCraft each have a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes call a language model on Hugging Face, and CarePath and SpeechCraft also ask the Jev decision model.',
+  summary: 'The shared pattern behind Joe’s agent-powered apps. VizPilot, CarePath and SpeechCraft each have a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes call a language model on Hugging Face, and CarePath, and SpeechCraft when it’s set up, also ask the Jev decision model.',
   nodes: {
     ...appSystem('vizpilot', 'VizPilot', 2.62, [-1.9, 7.6], 'charts', 'store', 'Postgres'),
     ...appSystem('carepath', 'CarePath', .52, [1.9, 0.2], 'pulse', 'store', 'Postgres'),
@@ -133,7 +133,7 @@ const apps = {
     llm: {shape: 'neurons', p: [-.6, -1.1, 1.4], m: [-3.7, 1.6, -1.5], r: 1.5, color: VIOLET, part: 'llm', name: 'LLM'},
     jev: {shape: 'chooser', p: [3.3, 1, -2.4], m: [3.9, -4.4, -1.5], r: 1, color: VIOLET, part: 'jev', name: 'Jev'}
   },
-  links: {...appLinks('vizpilot'), ...appLinks('carepath', true), ...appLinks('speechcraft', true)},
+  links: {...appLinks('vizpilot'), ...appLinks('carepath', true), ...appLinks('speechcraft', 'optional')},
   parts: {
     vizpilot: {
       title: 'VizPilot', kicker: 'Data visualization', hint: 'Shape charts by clicking or asking',
@@ -182,7 +182,7 @@ const apps = {
     },
     jev: {
       title: 'Jev', kicker: 'Decision model', hint: 'Picks from options, and fast',
-      text: ['A small model from TypeSafe that picks from a list of options instead of writing text.', 'In SpeechCraft it turns what you say into an action from the catalogue. In CarePath it gives a second opinion on new lab results.'],
+      text: ['A small model from TypeSafe that picks from a list of options instead of writing text.', 'SpeechCraft can use it to turn what you say into an action from the catalogue; its online copy uses simple offline rules instead. In CarePath it gives a second opinion on new lab results.'],
       facts: [['Speed', 'About 0.1 to 0.2 seconds in SpeechCraft'], ['If it’s unavailable', 'SpeechCraft tries the language model next, and CarePath’s own rules stand']],
       path: [['speechcraft', 'speechcraft-back', 'jev', 'speechcraft-back'], ['carepath-back', 'jev', 'carepath-back']]
     }
