@@ -316,7 +316,6 @@ export class Stage {
     const part = this.scene.parts[partId];
     this.active = partId;
     this.step = null;
-    this.setFold(0);
     this.signals = [];
     this.litNodes = new Set(Object.values(this.nodes).filter(node => node.def.part === partId).map(node => node.id));
     this.main = nodeId || part.at || [...this.litNodes][0];
@@ -335,7 +334,6 @@ export class Stage {
   }
   close() {
     this.active = this.step = null;
-    this.setFold(0);
     this.signals = [];
     this.story.forEach((item, i) => { item.next = this.time + .8 + i * .7; });
     this.goHome();

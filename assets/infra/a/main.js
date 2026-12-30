@@ -13,17 +13,18 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
 const PLAY = '<svg viewBox="0 0 10 11" aria-hidden="true"><path d="M0 0l10 5.5L0 11z"/></svg>';
 let styles = 0;
 
-export function mount(container, {scene = 'agentic'} = {}) {
+export function mount(container, {scene = 'agentic', links = {}} = {}) {
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) throw new Error('WebGL is not available');
   probe.getExtension('WEBGL_lose_context')?.loseContext();
-  const view = new View(container);
+  const view = new View(container, links);
   view.setScene(scene);
   return {setScene: id => view.setScene(id), destroy: () => view.destroy()};
 }
 
 class View {
-  constructor(container) {
+  constructor(container, links) {
+    this.links = links;   // {scene id: [{label, href}]}, shown beside the walks
     this.calm = matchMedia('(prefers-reduced-motion: reduce)');
     this.root = el('div', 'infra-a');
     this.canvas = el('canvas', '', {tabIndex: 0});
@@ -37,21 +38,13 @@ class View {
     this.labels = el('div', 'labels');
     this.labels.setAttribute('role', 'group');
     this.about = el('p', 'sr');
-    this.note = el('p', 'note');
-    this.variant = el('div', 'variant');
-    this.variant.setAttribute('role', 'group');
-    this.variant.setAttribute('aria-label', 'Where CarePath runs');
-    for (const [id, name] of [['scale', 'AWS test'], ['cloudrun', 'Live on Cloud Run']]) {
-      const b = el('button', '', {type: 'button', textContent: name, onclick: () => this.show(id)});
-      b.dataset.id = id; this.variant.append(b);
-    }
     this.bar = el('div', 'bar');
     this.say = el('div', 'say', {hidden: true});
     this.tip = el('span', 'tip');
     this.panel = el('aside', 'panel');
     this.panel.setAttribute('role', 'dialog');
     this.panel.setAttribute('aria-labelledby', 'infra-a-title');
-    this.root.append(this.canvas, this.about, this.note, this.labels, this.variant, this.bar, this.panel);
+    this.root.append(this.canvas, this.about, this.labels, this.bar, this.panel);
     container.append(this.root);
 
     this.sh = shared();
@@ -71,13 +64,7 @@ class View {
   // ------------------------------------------------------------ Scenes
 
   setScene(id) {
-    if (!scenes[id] || id === 'cloudrun') throw new Error(`Unknown scene: ${id}`);
-    if (id === this.host) return;
-    this.host = id;
-    this.show(id);
-  }
-
-  show(id) {
+    if (!scenes[id]) throw new Error(`Unknown scene: ${id}`);
     if (this.id === id) return;
     this.id = id;
     this.stopWalk(); this.close(true);
@@ -173,7 +160,7 @@ class View {
     this.tags = [];
     this.canvas.setAttribute('aria-label', `${def.title}, as a 3D model. Left and right arrow keys turn it. The parts follow as buttons.`);
     this.labels.setAttribute('aria-label', `Parts of ${def.title}`);
-    this.about.textContent = def.summary + (def.note ? ` ${def.note}` : '');
+    this.about.textContent = def.summary;
     const add = (item, className, name, hint, color) => {
       const b = el('button', `label ${className}`, {type: 'button'});
       b.style.setProperty('--c', color);
@@ -209,17 +196,15 @@ class View {
   }
 
   buildControls(def) {
-    this.note.textContent = (this.compact ? def.noteShort : def.note) || '';
-    this.variant.hidden = this.host !== 'scale';
-    for (const b of this.variant.children) b.setAttribute('aria-pressed', b.dataset.id === this.id);
     this.bar.textContent = '';
     this.plays = def.walks.map(walk => {
       const b = el('button', 'pill', {type: 'button', innerHTML: PLAY, onclick: () => this.walk(walk, b)});
       b.append(walk.name); return b;
     });
+    const links = (this.links[this.id] || []).map(({label, href}) => el('a', 'pill', {textContent: label, href}));
     this.say.hidden = true;
-    this.tip.textContent = this.used ? '' : this.compact ? 'Swipe sideways to turn it. Tap a part to open it.' : 'Drag to turn it. Click a part to open it.';
-    this.bar.append(...this.plays, this.say, this.tip);
+    this.tip.textContent = this.used ? '' : this.compact ? 'Swipe to turn. Tap elements to see more.' : 'Drag to turn. Click elements to see more.';
+    this.bar.append(...links, ...this.plays, this.say, this.tip);
   }
 
   hover(item) {
@@ -244,7 +229,6 @@ class View {
       for (const [k, v] of d.facts) { const row = el('div'); row.append(el('dt', '', {textContent: k}), el('dd', '', {textContent: v})); dl.append(row); }
       panel.append(dl);
     }
-    if (d.actions?.includes('variant')) panel.append(el('button', 'pill', {type: 'button', textContent: 'See it on Cloud Run', onclick: () => this.show('cloudrun')}));
     const links = item.layer ? [...item.links] : [...this.layers.values()].filter(l => d.group ? l.def.group === d.group : l === item).flatMap(l => l.parts);
     if (links.length) {
       const row = el('div', 'links');
@@ -499,7 +483,6 @@ class View {
       part.u.uHot.value = part.hot; part.u.uDim.value = part.dim; part.u.uOff.value = part.off;
       part.edge.uniforms.uAlpha.value = (.8 + part.hot * .2) * (1 - part.dim * .72) * (1 - part.off * .6) * (part.def.ghost ? .75 : 1);
       part.edge.uniforms.uGlow.value = part.hot;
-      part.state.cloud = this.id === 'cloudrun';
       part.copies.forEach(g => { const s = Math.max(part.show, .001) * part.shrink; g.scale.set(s, s, s); g.position.y = part.hot * .07; });
       if (!calm || this.settle < 2) for (const t of part.ticks) t(this.sh.uTime.value);
       if (wasHot !== part.hot || wasShow !== part.show || wasOff !== part.off) relight = part.layer.relight = true;
@@ -597,7 +580,7 @@ class View {
     const sway = calm ? 0 : Math.sin(this.sh.uTime.value * .16) * .1 * turn;
     const yaw = look.yaw + sway, pitch = look.pitch;
     const panel = this.panel, side = open && !compact ? 356 : 0, under = open && compact ? Math.min(panel.offsetHeight, H * .56) : this.walking ? this.say.offsetHeight + 4 : 0;
-    const free = {left: compact ? 12 : 40, right: (compact ? 12 : 40) + side, top: compact ? (this.def.note ? (this.host === 'scale' ? 92 : 46) : 20) : 44, bottom: Math.max(compact ? 88 : 58, under + 8)};
+    const free = {left: compact ? 12 : 40, right: (compact ? 12 : 40) + side, top: compact ? 20 : 44, bottom: Math.max(compact ? this.bar.offsetHeight + 12 : 58, under + 8)};
     const back = new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const right = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = new Vector3().crossVectors(back, right);
     const tan = Math.tan(c.fov * Math.PI / 360);

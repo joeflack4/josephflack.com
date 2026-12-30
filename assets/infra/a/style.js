@@ -20,21 +20,14 @@ export default `
 .infra-a .label.plate small{display:block;font-size:12.5px;font-weight:400;color:#c3d3e0}
 .infra-a .label.big{font:700 19px ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;color:var(--ink);text-align:center}
 .infra-a .label.frame{font-size:12.5px;font-weight:500;color:#8ecfd0}
-.infra-a .note{position:absolute;left:4px;top:4px;max-width:min(390px,calc(100% - 8px));margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
-.infra-a .note{transition:opacity .25s}
-.infra-a.reading .note{opacity:0}
-.infra-a .variant{position:absolute;right:4px;top:4px;display:flex;padding:3px;border-radius:999px;background:#0d1926d9;box-shadow:inset 0 0 0 1px var(--line)}
-.infra-a .variant[hidden]{display:none}
-.infra-a .variant button{border:0;border-radius:999px;padding:7px 14px;background:none;font-size:13px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
-.infra-a .variant button:hover{color:var(--ink)}
-.infra-a .variant button[aria-pressed=true]{background:#1e3b4a;color:var(--ink)}
 .infra-a .bar{position:absolute;left:4px;right:4px;bottom:6px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;pointer-events:none}
 .infra-a .bar>*{pointer-events:auto}
 .infra-a .tip{margin-left:4px;font-size:13px;color:var(--muted);pointer-events:none}
 .infra-a .tip:empty{display:none}
 .infra-a.compact .tip{width:100%;margin:0;text-align:center;order:-1}
-.infra-a.compact.reading .bar,.infra-a.compact.reading .variant{visibility:hidden}
+.infra-a.compact.reading .bar{visibility:hidden}
 .infra-a .pill{border:0;border-radius:999px;padding:9px 16px;background:#15293a;box-shadow:inset 0 0 0 1px #3b6173;font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,box-shadow .2s}
+.infra-a a.pill{color:var(--ink);text-decoration:none}
 .infra-a .pill:hover{background:#1c374a;box-shadow:inset 0 0 0 1px var(--teal)}
 .infra-a .pill.main{background:var(--teal);color:#082026;box-shadow:none}
 .infra-a .pill.main:hover{background:#8bf0ea}
@@ -65,9 +58,6 @@ export default `
 .infra-a.compact .label{font-size:12px;padding:3px 5px}
 .infra-a.compact .label.plate{font-size:13px;text-align:left}
 .infra-a.compact .label.big{font-size:14px}
-.infra-a.compact .note{right:0;left:0;max-width:none;text-align:center;font-size:12.5px;top:0}
-.infra-a.compact .variant{top:42px;right:50%;transform:translateX(50%)}
-.infra-a.compact .variant button{padding:8px 16px;white-space:nowrap}
 .infra-a.compact .bar{left:0;right:0;bottom:2px;justify-content:center}
 .infra-a.compact .pill{padding:11px 16px}
 .infra-a.compact .say{width:100%;flex-wrap:wrap;justify-content:flex-end}

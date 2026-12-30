@@ -21,7 +21,8 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 
 - Edit the project order, copy, images and destinations in `script.js`. The project directory follows that order, and `homepageProjects` in `script.js` sets the homepage cards and their order. The directory currently ends with Content Desk, Seekr, then XFormTest. A project’s slug matches both its HTML filename stem and its grid’s `data-page`.
 - The homepage diagrams in `assets/diagrams/` are drawn by `docs/diagrams/build.py`. Edit that script, run `python3 docs/diagrams/build.py` and commit the SVGs. Each diagram has a wide version and a compact one for windows up to 900px.
-- The Setups & Infra section is rendered by `script.js` on the homepage and on `setups.html`, from the `setups` list. Its 3D views live in `assets/infra/<view>/main.js` and are fetched only when a visitor picks one. If a view can't start, the diagram is shown instead.
+- The Personal infrastructure section is rendered by `script.js` on the homepage and on `setups.html`, from the `setups` list. Each entry lists its 3D versions in `renders`, and those for small windows in `phoneRenders`. They live in `assets/infra/<version>/main.js` and are fetched only when a visitor switches on 3D. If one can't start, the diagram is shown instead.
+- `setups.html` holds the articles. The one whose `data-article` matches the selected tab is shown.
 - Add `video: {id: '…'}` to a project to show a YouTube player in place of its image, with optional `start` seconds and `list` playlist ID. Keep `image`: it fills in while the player loads or if YouTube fails, and it's used on the homepage card.
 - Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
 - Edit the header template at the end of `script.js` to change the site name or navigation on every page.

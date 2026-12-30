@@ -564,7 +564,7 @@ const kinds = {
     for (let i = 0; i < 3; i++) {
       const x = -.14 + i * .4;
       k.block(.2, .02, .58, x, .27, 0, .09);
-      k.sub(x, .3, 0, c => c.block(.17, .13, .22, 0, 0, 0, .05, {core: true}), (g, t) => { const on = k.ctx.state.cloud ? 1 : -1; g.position.z += (on * .16 - g.position.z) * .15; });
+      k.sub(x, .3, 0, c => c.block(.17, .13, .22, 0, 0, 0, .05, {core: true}), g => { g.position.z = -.16; });
     }
     return [.5, .9];
   },
@@ -588,7 +588,7 @@ const kinds = {
 export function buildPart(sh, def, redraw) {
   const u = partUniforms(sh, def.color);
   u.uGhost.value = def.ghost ? 1 : 0; u.uShuffle = {value: 0};
-  const state = {held: false, off: false, cloud: false}, ticks = [];
+  const state = {held: false, off: false}, ticks = [];
   const edge = lineMaterial(sh, new Color(def.color).lerp(new Color('#ffffff'), .62), {width: 1.05, alpha: .85, dash: def.ghost ? .13 : 0});
   const ctx = {body: bodyMaterial(u, !!def.ghost), core: coreMaterial(u), edge, ticks, state, redraw};
   const spots = Array.isArray(def.at[0]) ? def.at : [def.at];

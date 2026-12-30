@@ -4,6 +4,7 @@ import {scenes} from './scenes.js';
 import {css} from './styles.js';
 
 const icon = path => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`;
+const PLAY = '<svg class="play" viewBox="0 0 10 11" aria-hidden="true"><path d="M0 0l10 5.5L0 11z"/></svg>';
 const ICONS = {close: icon('M4 4l8 8M12 4l-8 8'), back: icon('M10 3L5 8l5 5'), next: icon('M6 3l5 5-5 5')};
 
 // How far a shape goes beyond its radius, so that its name clears it
@@ -16,7 +17,7 @@ function make(tag, className, parent) {
   return element;
 }
 
-export function mount(container, {scene = 'agentic'} = {}) {
+export function mount(container, {scene = 'agentic', links = {}} = {}) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = new Stage({reduced: motion.matches});   // Throws without WebGL, before anything is added to the page
   const root = make('div', 'infra-b');
@@ -26,7 +27,7 @@ export function mount(container, {scene = 'agentic'} = {}) {
   root.append(stage.canvas);
   const summary = make('p', 'sr', root);
   const spots = make('ul', 'spots', root);
-  const foot = make('div', 'foot', root);
+  const bar = make('div', 'bar', root), actions = make('div', 'actions', bar), foot = make('p', 'foot', bar);
   const panel = make('div', 'panel', root);
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'infra-b-title');
@@ -48,7 +49,16 @@ export function mount(container, {scene = 'agentic'} = {}) {
     stage.load(id, phone);
     summary.textContent = data().summary;
     order = data().order || Object.keys(data().parts);
-    foot.textContent = phone ? 'Tap a part to look closer. Swipe sideways to turn.' : 'Choose a part to look closer. Drag to look around.';
+    foot.textContent = phone ? 'Swipe to turn. Tap elements to see more.' : 'Drag to turn. Click elements to see more.';
+    actions.replaceChildren(...(links[id] || []).map(({label, href}) => Object.assign(document.createElement('a'), {textContent: label, href})));
+    // The walkthroughs also start from here, without looking for their panel first
+    for (const [partId, {demo}] of Object.entries(data().parts)) if (demo) {
+      const button = make('button', '', actions);
+      button.type = 'button';
+      button.innerHTML = PLAY;
+      button.append(demo.title);
+      button.addEventListener('click', () => { show(partId, null); advance(); });
+    }
     spots.replaceChildren();
     buttons = [];
     for (const partId of order) {
@@ -170,7 +180,7 @@ export function mount(container, {scene = 'agentic'} = {}) {
   // ---- Looking around. The wheel and vertical swipes stay with the page ----
 
   on(root, 'pointerdown', event => {
-    if (event.button || panel.contains(event.target)) return;
+    if (event.button || panel.contains(event.target) || actions.contains(event.target)) return;
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, yaw: stage.orbit.yaw, pitch: stage.orbit.pitch, touch: event.pointerType !== 'mouse'};
     dragged = false;
   });
