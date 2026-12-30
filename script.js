@@ -3,6 +3,7 @@ const projects = [
     slug: 'winnowbox', name: 'Winnowbox', category: 'Productivity',
     summary: 'AI-assisted email organization',
     image: 'winnowbox.webp', alt: 'Winnowbox inbox grouped by label',
+    video: {id: 'WOnUlzXhuXk', list: 'PLUnYPVBXwUWY'},
     introduction: 'A Gmail client that lets you review your inbox in groups and run your own AI workflows from the messages that need them.',
     features: 'Gmail labels become collapsible groups you can work through in batches. Suggested labels stay in a review queue until you approve them. You can reply inline, act on several messages at once, or run a Claude skill such as drafting a follow-up from a thread.',
     implementation: 'A React and TypeScript frontend uses TanStack Query to talk to a Python and FastAPI backend. Each hosted instance runs as a single service, with PostgreSQL and psycopg storing message metadata and preferences. The Gmail API supplies full message bodies on demand, with mailbox access granted through OAuth 2.0 with PKCE.',
@@ -34,6 +35,7 @@ const projects = [
     slug: 'speechcraft', name: 'SpeechCraft', category: 'Games / AI',
     summary: 'A conversational, creative multiplayer world',
     image: 'speechcraft.jpg', alt: 'A landscape built from blocks in SpeechCraft',
+    video: {id: 'ZvAyPCokiXs', start: 4},
     introduction: 'Build in a shared voxel world by telling Pip, a little lantern robot, what you want to make. Point at the spot and give it a job.',
     overview: 'Currently live with multiplayer!',
     features: 'Players can speak or type requests to build, edit or undo changes together. Pip uses where the player is standing or pointing to place the work in the world. Sessions can run in creative or survival mode over a local network or on an invite-only server.',
@@ -96,7 +98,7 @@ const projects = [
 const grid = document.getElementById('grid');
 const page = grid.dataset.page;
 function renderProject(project) {
-  const {slug, name, category, summary, image, alt, introduction, overview, features, implementation,
+  const {slug, name, category, summary, image, alt, video, introduction, overview, features, implementation,
     repo, restricted, live, action, appLinks = [], extraLinks = []} = project;
   const preview = `<img src="assets/${image}" alt="${alt}">`;
   if (!page) {
@@ -108,12 +110,12 @@ function renderProject(project) {
   const listing = page === 'projects';
   const headingId = `project-${slug}`;
   const heading = listing
-    ? `<h2 id="${headingId}">${name}</h2>`
+    ? `<h2 id="${headingId}"><a href="${slug}.html">${name}</a></h2>`
     : `<h1 id="${headingId}">${name}</h1>`;
   const content = `${heading}
     <div class="project-overview">
       <p class="project-introduction">${introduction}</p>
-      ${preview}
+      ${video ? `<div class="project-video">${preview}<div id="video-${slug}"></div></div>` : preview}
     </div>
     <div class="project-description">
       <p class="eyebrow">${category}</p>
@@ -129,7 +131,7 @@ function renderProject(project) {
     ...extraLinks
   ];
   return `<article class="detail">
-    ${listing ? `<a class="entry" href="${slug}.html" aria-labelledby="${headingId}">${content}</a>` : content}
+    ${listing ? `<div class="entry">${content}</div>` : content}
     <div class="actions">
       ${links.map(({label, url, title}, index) => `<a class="btn${index ? ' secondary' : ''}" href="${url}"${title ? ` aria-label="${title}"` : ''}>${label}</a>`).join('')}
     </div></article>`;
@@ -138,6 +140,33 @@ function renderProject(project) {
 grid.innerHTML = projects
   .filter(project => page === 'projects' || (page ? project.slug === page : !project.catalogOnly))
   .map(renderProject).join('');
+
+// Each image stays visible until its YouTube player is ready, and returns if the player reports an error.
+const videos = projects.filter(({slug, video}) => video && document.getElementById(`video-${slug}`));
+if (videos.length) {
+  window.onYouTubeIframeAPIReady = () => videos.forEach(({slug, name, video: {id, list, start}}) => {
+    const frame = document.getElementById(`video-${slug}`).parentElement;
+    let failed = false;
+    new YT.Player(`video-${slug}`, {
+      videoId: id,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: {rel: 0, playsinline: 1, ...(start && {start}), ...(list && {listType: 'playlist', list})},
+      events: {
+        onReady({target}) {
+          target.getIframe().title = `${name} video`;
+          frame.classList.toggle('ready', !failed);
+        },
+        onError() {
+          failed = true;
+          frame.classList.remove('ready');
+        }
+      }
+    });
+  });
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  document.head.append(api);
+}
 
 const socialProfiles = [
   {
