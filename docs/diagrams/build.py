@@ -93,70 +93,92 @@ def pill(d, x, y, label, color=TEAL):
     d.text(x, y + 5, label, 13, color)
 
 
+DEVICES = ["lu-laptop", "lu-monitor", "lu-cloud"]
+CONTEXT = [("lu-library", "KB"), ("lu-wrench", "Skills"), ("lu-plug", "MCP"), ("lu-search", "RAG"), ("lu-file-text", "Docs")]
+
+
+def device_block(d, x, y, w, h, gap, spacing):
+    """A block whose top border opens for the laptop, desktop and cloud icons: each runs all that is inside."""
+    r, x2, y2, start, end = 18, x + w, y + h, x + gap, x + gap + spacing * 3
+    d.back.append(f'<path d="M{end} {y}H{x2 - r}Q{x2} {y} {x2} {y + r}V{y2 - r}Q{x2} {y2} {x2 - r} {y2}H{x + r}Q{x} {y2} {x} {y2 - r}V{y + r}Q{x} {y} {x + r} {y}H{start}" '
+                  f'fill="{TEAL}" fill-opacity=".03" stroke="{TEAL}" stroke-opacity=".6" stroke-width="1.4"/>')
+    for i, icon in enumerate(DEVICES):
+        d.icon(icon, start + spacing * (i + .5), y, 24, TEAL)
+
+
+def strip(d, x, y, w, h, icon, label, color=TEAL):
+    """A bar with one icon and one label, centered."""
+    d.zone(x, y, w, h, "", MUTED, fill=.06)
+    left = x + (w - len(label) * 7.6 - 32) / 2
+    d.icon(icon, left + 11, y + h / 2, 22, color)
+    d.text(left + 32, y + h / 2 + 5, label, 14, anchor="start")
+
+
 def agentic_wide():
-    d = Drawing(1160, 600, "Joe's agentic development setup")
-    d.zone(20, 20, 890, 560, "My setup")
-    d.zone(56, 108, 120, 330, "", TEAL, dashed=True, fill=.02)
-    hub = (330, 273)
-    for y, icon, label in [(168, "lu-smartphone", "Phone"), (268, "lu-laptop", "Laptop"), (368, "lu-monitor", "Desktop")]:
-        d.wire((142, y), (hub[0] - 40, hub[1]), dot=4)
-        d.node(116, y, icon, label, 25)
-    for y in (143, 273, 403):
-        d.wire((hub[0] + 40, hub[1]), (524, y), TEAL, dot=3.2)
+    d = Drawing(1160, 704, "Joe's agentic development setup")
+    d.zone(200, 16, 710, 128, "Context engineering", VIOLET, dashed=True, fill=.06)
+    for i, (icon, label) in enumerate(CONTEXT):
+        d.node(295 + i * 130, 82, icon, label, 21, VIOLET)
+    d.wire((555, 144), (555, 196), VIOLET, "l", True)
+    device_block(d, 200, 196, 710, 384, 26, 44)
+    hub, rows = (330, 388), (268, 382, 496)
+    for y in rows:
+        d.wire((hub[0] + 44, hub[1]), (544, y), TEAL, dot=3.2)
         for i in (-1, 0, 1):
-            d.wire((580, y), (741, y + i * 38), AMBER, dot=2.6 if i else 0)
-            d.node(757, y + i * 38, "lu-bot", "", 15, AMBER, "circle")
-        d.node(552, y, "lu-network", "", 28, TEAL, "hex")
+            d.wire((602, y), (781, y + i * 35), AMBER, dot=2.6 if i else 0)
+            d.node(797, y + i * 35, "lu-bot", "", 14, AMBER, "circle")
+        d.node(573, y, "lu-network", "", 27, TEAL, "hex")
     d.node(*hub, "lu-brain", "", 42, TEAL, "hex")
-    d.text(330, 344, "General")
-    d.text(330, 362, "orchestrator")
-    d.text(552, 462, "Project orchestrators")
-    d.text(757, 474, "Sub-agents")
-    d.wire((330, 120), (330, 227), VIOLET, "l", True)
-    d.wire((356, 94), (552, 111), VIOLET, "h", True)
-    d.node(330, 94, "lu-library", "Knowledge base", 25, VIOLET, side="left")
-    d.zone(56, 502, 818, 56, "", MUTED, fill=.06)
-    d.icon("lu-activity", 352, 530, 24, TEAL)
-    d.text(374, 535, "Mission Control", 15, anchor="start")
-    d.text(504, 535, "observability", 14, MUTED, "start", 400)
-    for x in (116, 330, 552, 757):
-        d.wire((x, 502), (x, 484 if x == 757 else 472 if x == 552 else 440 if x == 116 else 374), LINE, "l", True)
-    d.wire((910, 290), (1030, 290), TEAL, "l", True, width=2)
-    pill(d, 970, 290, "A2A")
-    d.node(1074, 290, "lu-users", "Collaborators", 38, INK, "circle", size=15)
+    d.text(330, 459, "General")
+    d.text(330, 477, "orchestrator")
+    d.text(573, 552, "Project orchestrators")
+    d.text(797, 565, "Sub-agents")
+    # Outside the block
+    d.wire((116, 268), (200, 268), INK, "l", True)
+    d.node(88, 268, "lu-smartphone", "Phone", 27, INK)
+    d.node(58, 350, "si-claude", "Claude", 17, INK, "circle", size=12)
+    d.node(118, 350, "si-openai", "ChatGPT", 17, INK, "circle", size=12)
+    d.wire((116, 484), (200, 484), INK, "l", True)
+    d.node(88, 484, "lu-calendar-clock", "Schedules", 27, INK)
+    d.wire((910, 388), (1036, 388), TEAL, "l", True, width=2)
+    pill(d, 973, 388, "A2A")
+    d.node(1076, 388, "lu-users", "Collaborators", 38, INK, "circle", size=15)
+    for x, icon, label in [(200, "lu-activity", "Mission Control"), (565, "lu-square-kanban", "Project boards")]:
+        d.wire((x + 172, 580), (x + 172, 628), LINE, "l", True)
+        strip(d, x, 628, 345, 58, icon, label)
     d.save("agentic-setup")
 
 
 def agentic_phone():
-    d = Drawing(380, 800, "Joe's agentic development setup")
-    d.zone(8, 8, 364, 640, "My setup")
-    for x, icon, label in [(80, "lu-smartphone", "Phone"), (190, "lu-laptop", "Laptop"), (300, "lu-monitor", "Desktop")]:
-        d.wire((x, 122), (190, 196), bend="v", dot=4)
-        d.node(x, 80, icon, label, 22)
-    d.wire((300, 236), (230, 236), VIOLET, "l", True)
-    d.node(320, 236, "lu-library", "", 22, VIOLET)
-    d.text(320, 278, "Knowledge", 13)
-    d.text(320, 294, "base", 13)
+    d = Drawing(380, 820, "Joe's agentic development setup")
+    for x, icon, label, color, shape in [(66, "lu-smartphone", "Phone", INK, "square"), (190, "lu-calendar-clock", "Schedules", INK, "square"), (314, "lu-users", "Collaborators", INK, "circle")]:
+        d.node(x, 32, icon, label, 22, color, shape, size=13)
+    d.node(46, 108, "si-claude", "", 15, INK, "circle")
+    d.node(86, 108, "si-openai", "", 15, INK, "circle")
+    d.wire((66, 126), (66, 168), INK, "l", True)
+    d.wire((190, 82), (240, 168), INK, "v", True)
+    d.wire((314, 82), (314, 168), TEAL, "l", True, width=2)
+    pill(d, 314, 122, "A2A")
+    device_block(d, 8, 168, 364, 376, 92, 36)
     for x in (72, 190, 308):
-        d.wire((190, 276), (x, 366), TEAL, "v", dot=3.2)
+        d.wire((190, 290), (x, 366), TEAL, "v", dot=3.2)
         for i in (-1, 0, 1):
-            d.wire((x, 420), (x + i * 34, 495), AMBER, "v", dot=2.6 if i else 0)
-            d.node(x + i * 34, 508, "lu-bot", "", 13, AMBER, "circle")
-        d.node(x, 392, "lu-network", "", 25, TEAL, "hex")
-    d.node(190, 236, "lu-brain", "", 38, TEAL, "hex")
-    d.text(140, 230, "General", 13, anchor="end")
-    d.text(140, 247, "orchestrator", 13, anchor="end")
-    d.front.append('<rect x="106" y="426" width="168" height="24" rx="12" fill="#0d1520"/>')
-    d.text(190, 443, "Project orchestrators", 13)
-    d.text(190, 546, "Sub-agents", 13)
-    d.zone(26, 580, 328, 50, "", MUTED, fill=.06)
-    d.icon("lu-activity", 62, 605, 22, TEAL)
-    d.text(82, 610, "Mission Control", 14, anchor="start")
-    d.text(200, 610, "observability", 13, MUTED, "start", 400)
-    d.wire((190, 648), (190, 712), TEAL, "l", True, width=2)
-    pill(d, 190, 680, "A2A")
-    d.node(190, 744, "lu-users", "", 30, INK, "circle")
-    d.text(234, 749, "Collaborators", 14, anchor="start")
+            d.wire((x, 416), (x + i * 34, 484), AMBER, "v", dot=2.6 if i else 0)
+            d.node(x + i * 34, 497, "lu-bot", "", 13, AMBER, "circle")
+        d.node(x, 390, "lu-network", "", 24, TEAL, "hex")
+    d.node(190, 250, "lu-brain", "", 36, TEAL, "hex")
+    d.text(142, 246, "General", 13, anchor="end")
+    d.text(142, 263, "orchestrator", 13, anchor="end")
+    d.front.append('<rect x="106" y="424" width="168" height="24" rx="12" fill="#0c161f"/>')
+    d.text(190, 441, "Project orchestrators", 13)
+    d.text(190, 531, "Sub-agents", 13)
+    for x, icon, label in [(8, "lu-activity", "Mission Control"), (196, "lu-square-kanban", "Project boards")]:
+        d.wire((x + 88, 544), (x + 88, 576), LINE, "l", True)
+        strip(d, x, 576, 176, 52, icon, label)
+    d.wire((190, 544), (190, 668), VIOLET, "l", True)
+    d.zone(8, 668, 364, 138, "Context engineering", VIOLET, dashed=True, fill=.06)
+    for i, (icon, label) in enumerate(CONTEXT):
+        d.node(50 + i * 70, 742, icon, label, 20, VIOLET, size=13)
     d.save("agentic-setup-phone")
 
 
@@ -165,7 +187,7 @@ APPS = [("VizPilot", "lu-chart-pie", "si-postgresql", "Postgres"), ("CarePath", 
 
 
 def apps_wide():
-    d = Drawing(1160, 640, "Joe's agent-powered apps and their shared pattern")
+    d = Drawing(1160, 730, "Joe's agent-powered apps and their shared pattern")
     d.zone(20, 20, 1120, 440, "Cloud", icon="lu-cloud")
     for i, (name, icon, store, store_label) in enumerate(APPS):
         x = 210 + i * 370
@@ -191,11 +213,16 @@ def apps_wide():
     d.node(765, 544, "lu-split", "", 34, VIOLET, "circle")
     d.text(765, 604, "Jev")
     d.text(765, 623, "decision model", 13, MUTED, weight=400)
+    d.zone(20, 654, 1120, 60, "", MUTED, fill=.06)
+    for x, icon, label, note in [(330, "si-githubactions", "GitHub Actions", "Cloud Run"), (690, "si-terraform", "Terraform", "AWS")]:
+        d.icon(icon, x, 684, 24, TEAL)
+        d.text(x + 24, 689, label, 15, anchor="start")
+        d.text(x + 36 + len(label) * 7.8, 689, note, 14, MUTED, "start", 400)
     d.save("agent-apps")
 
 
 def apps_phone():
-    d = Drawing(380, 870, "Joe's agent-powered apps and their shared pattern")
+    d = Drawing(380, 952, "Joe's agent-powered apps and their shared pattern")
     d.zone(8, 8, 364, 726, "Cloud", icon="lu-cloud")
     for i, (name, icon, store, store_label) in enumerate(APPS):
         y = 48 + i * 226
@@ -217,6 +244,11 @@ def apps_phone():
         d.node(x, 788, icon, "", 26, VIOLET, "circle")
         d.text(x, 835, label, 14)
         d.text(x, 853, note, 12, MUTED, weight=400)
+    d.zone(8, 878, 364, 60, "", MUTED, fill=.06)
+    for x, icon, label, note in [(44, "si-githubactions", "GitHub Actions", "Cloud Run"), (236, "si-terraform", "Terraform", "AWS")]:
+        d.icon(icon, x, 908, 22, TEAL)
+        d.text(x + 20, 904, label, 13, anchor="start")
+        d.text(x + 20, 921, note, 12, MUTED, "start", 400)
     d.save("agent-apps-phone")
 
 

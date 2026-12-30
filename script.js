@@ -229,43 +229,49 @@ header.innerHTML = `<div class="brand">
     <a href="mailto:joeflack4@gmail.com">Contact</a>
   </nav>`;
 
+const articleLink = id => ({label: 'Open Article', href: `setups.html?setup=${id}`});
+// `renders` lists the 3D versions in assets/infra/. `phoneRenders` is the same list for small windows.
 const setups = [
   {
-    id: 'agentic', name: 'My agentic dev setup', image: 'agentic-setup', size: [1160, 600], phoneSize: [380, 800],
-    alt: 'Phone, laptop and desktop connect to a general orchestrator, which directs project orchestrators and their sub-agents. A knowledge base informs them, Mission Control observes them, and an A2A link reaches outside collaborators.',
-    caption: ''
+    id: 'agentic', name: 'My agentic dev setup', image: 'agentic-setup', size: [1160, 704], phoneSize: [380, 820],
+    alt: 'A laptop, a desktop and the cloud each run the same setup: a general orchestrator directs project orchestrators and their sub-agents. Context engineering feeds it with a knowledge base, skills, MCP, RAG and docs. A phone with Claude and ChatGPT, schedules and an A2A link to collaborators reach it from outside. Mission Control and project boards show the work.',
+    renders: ['a', 'b'], phoneRenders: ['a'], links: [articleLink('agentic')]
   },
   {
-    id: 'apps', name: 'Agent-app infrastructure', image: 'agent-apps', size: [1160, 640], phoneSize: [380, 870],
-    alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use an LLM on Hugging Face. CarePath, and optionally SpeechCraft, also call the Jev decision model.',
-    caption: ''
+    id: 'apps', name: 'My typical agentic app infra', image: 'agent-apps', size: [1160, 730], phoneSize: [380, 952],
+    alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use an LLM on Hugging Face. CarePath, and optionally SpeechCraft, also call the Jev decision model. GitHub Actions deploys to Cloud Run, and Terraform builds the AWS side.',
+    renders: ['a', 'b'], phoneRenders: ['a'], links: [articleLink('apps')]
   },
   {
-    id: 'scale', name: 'CarePath: scalable infra', image: 'carepath-aws', size: [1160, 760], phoneSize: [380, 1180],
-    alt: 'CarePath on AWS: CloudFront and a load balancer lead to a Kubernetes cluster with the app, Temporal-driven agents that call Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and Postgres. Terraform builds it.',
-    caption: 'Tested on AWS in December 2026. The CloudFront entrance (dashed) was designed but not deployed. The live demo runs a simpler setup.'
+    id: 'scale', name: 'CarePath: scalability example', image: 'carepath-aws', size: [1160, 760], phoneSize: [380, 1180],
+    alt: 'CarePath on AWS: CloudFront, designed but not deployed, and a load balancer lead to a Kubernetes cluster with the app, Temporal-driven agents that call Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and Postgres. Terraform builds it.',
+    renders: ['a'], phoneRenders: ['a'], links: [{label: 'CarePath project page', href: 'carepath.html'}]
   }
 ];
-// Temporary: Joe is comparing two interactive versions with the diagrams.
-const setupViews = [{id: 'diagram', name: 'Diagram'}, {id: 'a', name: '3D version A'}, {id: 'b', name: '3D version B'}];
+const cubeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/><path class="hidden-edges" d="M12 12V2M12 12l-9 5M12 12l9 5"/></svg>';
+const openIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6M21 3l-9 9M15 3h6v6"/></svg>';
 
 const setupSection = document.getElementById('setups');
+const ownPage = page === 'setups';
 if (setupSection) {
-  const ownPage = page === 'setups';
   const heading = ownPage ? 'h1' : 'h2';
-  setupSection.innerHTML = `<div class="setup-heading"><${heading}>Setups &amp; Infra</${heading}>
-      ${ownPage ? '' : '<a class="more" id="setup-page" href="setups.html">Open on its own page →</a>'}</div>
-    <div class="setup-tabs" id="setup-tabs" role="tablist" aria-label="Setups and infrastructure">
-      ${setups.map(({id, name}, index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="setup-panel" aria-selected="${!index}"${index ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}
+  setupSection.innerHTML = `<${heading}>Personal infrastructure</${heading}>
+    <div class="setup-controls">
+      <div class="setup-tabs" id="setup-tabs" role="tablist" aria-label="Personal infrastructure">
+        ${setups.map(({id, name}, index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="setup-panel" aria-selected="${!index}"${index ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}
+      </div>
+      <div class="setup-options">
+        <button type="button" class="setup-switch" id="setup-switch" role="switch" aria-checked="false">3D interactive</button>
+        ${ownPage ? '' : `<a class="setup-page" id="setup-page" href="setups.html" target="_blank" rel="noopener" aria-label="Open on its own page" title="Open on its own page">${openIcon}</a>`}
+      </div>
     </div>
-    <div class="setup-views" id="setup-views" role="group" aria-label="View">
-      ${setupViews.map(({id, name}, index) => `<button type="button" data-view="${id}" aria-pressed="${!index}">${name}</button>`).join('')}
-    </div>
+    <div class="setup-renders" id="setup-renders" role="group" aria-label="3D version" hidden></div>
     <div id="setup-panel" role="tabpanel" aria-labelledby="tab-${setups[0].id}">
       ${setups.map(({id, image, size, phoneSize, alt}, index) => `<picture class="setup-diagram" id="setup-${id}"${index ? ' hidden' : ''}>
         <source media="(max-width:900px)" srcset="assets/diagrams/${image}-phone.svg" width="${phoneSize[0]}" height="${phoneSize[1]}">
         <img src="assets/diagrams/${image}.svg" width="${size[0]}" height="${size[1]}" loading="lazy" decoding="async" alt="${alt}"></picture>`).join('')}
       <div class="setup-stage" id="setup-stage" hidden></div>
+      <div class="setup-links" id="setup-links"></div>
       <p class="setup-caption" id="setup-caption" aria-live="polite"></p>
     </div>`;
 }
@@ -273,64 +279,78 @@ if (setupSection) {
 if (setupSection && globalThis.window) {
   const byId = id => document.getElementById(id);
   const tabs = [...byId('setup-tabs').children];
-  const views = [...byId('setup-views').children];
+  const toggle = byId('setup-switch');
+  const renderButtons = byId('setup-renders');
   const stage = byId('setup-stage');
+  const small = matchMedia('(max-width: 700px)');
   const params = new URLSearchParams(location.search);
+  // The article is already on this page, so only other links are needed here.
+  const linksOf = ({links}) => links.filter(({href}) => !ownPage || !href.startsWith('setups.html'));
+  const chosen = {};
   let setup = setups.find(({id}) => id === params.get('setup')) || setups[0];
-  let view = 'diagram';
+  let interactive = false;
   let scene;
+  let mounted;
   let request = 0;
 
+  const renders = () => small.matches ? setup.phoneRenders : setup.renders;
+  const render = () => renders().includes(chosen[setup.id]) ? chosen[setup.id] : renders()[0];
+
   const show = message => {
+    const view = interactive ? render() : 'diagram';
     tabs.forEach((tab, index) => {
       const selected = setups[index] === setup;
       tab.setAttribute('aria-selected', selected);
       tab.tabIndex = selected ? 0 : -1;
-      byId(`setup-${setups[index].id}`).hidden = !selected || view !== 'diagram';
+      byId(`setup-${setups[index].id}`).hidden = !selected || interactive;
     });
-    views.forEach(button => button.setAttribute('aria-pressed', button.dataset.view === view));
+    toggle.setAttribute('aria-checked', interactive);
     byId('setup-panel').setAttribute('aria-labelledby', `tab-${setup.id}`);
-    // The 3D views carry their own note.
-    byId('setup-caption').textContent = message || (view === 'diagram' ? setup.caption : '');
-    stage.hidden = view === 'diagram';
+    byId('setup-caption').textContent = message || '';
+    byId('setup-links').innerHTML = interactive ? '' : linksOf(setup).map(({label, href}) => `<a href="${href}">${label}</a>`).join('');
+    renderButtons.hidden = !interactive || renders().length < 2;
+    renderButtons.innerHTML = renders().map((id, index) => `<button type="button" data-render="${id}" aria-pressed="${id === view}" aria-label="3D version ${index + 1}">${cubeIcon}#${index + 1}</button>`).join('');
+    stage.hidden = !interactive;
+    document.querySelectorAll('[data-article]').forEach(article => { article.hidden = article.dataset.article !== setup.id; });
     const link = byId('setup-page');
     if (link) link.href = `setups.html?setup=${setup.id}&view=${view}`;
-    if (page === 'setups') history.replaceState(null, '', `?setup=${setup.id}&view=${view}`);
+    if (ownPage) history.replaceState(null, '', `?setup=${setup.id}&view=${view}`);
   };
 
-  const chooseSetup = next => {
-    setup = next;
-    show();
-    scene?.setScene(setup.id);
-  };
-
-  // The 3D code is fetched only when a 3D view is chosen, so it never delays the page.
-  const chooseView = async next => {
-    const current = ++request;
+  const unmount = () => {
     scene?.destroy();
-    scene = undefined;
+    scene = mounted = undefined;
     stage.replaceChildren();
-    view = next;
-    stage.dataset.loading = view !== 'diagram';
+  };
+
+  // The 3D code is fetched only when 3D is switched on, so it never delays the page.
+  const update = async () => {
     show();
-    if (view === 'diagram') return;
+    const wanted = interactive ? render() : undefined;
+    if (wanted && wanted === mounted) return scene?.setScene(setup.id);
+    const current = ++request;
+    unmount();
+    mounted = wanted;
+    stage.dataset.loading = Boolean(wanted);
+    if (!wanted) return;
     try {
-      const {mount} = await import(`./assets/infra/${view}/main.js`);
+      const {mount} = await import(`./assets/infra/${wanted}/main.js`);
       if (current !== request) return;
-      const mounted = await mount(stage, {scene: setup.id});
-      if (current !== request) return mounted.destroy();
-      scene = mounted;
-      scene.setScene(setup.id);
+      scene = mount(stage, {scene: setup.id, links: Object.fromEntries(setups.map(item => [item.id, linksOf(item)]))});
       stage.dataset.loading = false;
     } catch (error) {
       if (current !== request) return;
       console.error(error);
-      stage.replaceChildren();
-      view = 'diagram';
+      unmount();
+      interactive = false;
       show("The 3D view couldn't start in this browser, so here is the diagram.");
     }
   };
 
+  const chooseSetup = next => {
+    setup = next;
+    update();
+  };
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => chooseSetup(setups[index]));
     tab.addEventListener('keydown', event => {
@@ -341,14 +361,27 @@ if (setupSection && globalThis.window) {
       tabs[next].focus();
     });
   });
-  views.forEach(button => button.addEventListener('click', () => {
-    if (button.dataset.view !== view) chooseView(button.dataset.view);
-  }));
+  toggle.addEventListener('click', () => {
+    interactive = !interactive;
+    update();
+  });
+  renderButtons.addEventListener('click', event => {
+    const id = event.target.closest('button')?.dataset.render;
+    if (!id) return;
+    chosen[setup.id] = id;
+    update();
+    renderButtons.querySelector(`[data-render=${id}]`).focus();
+  });
+  small.addEventListener('change', update);
 
-  show();
   const asked = params.get('view');
-  if (asked !== 'diagram' && setupViews.some(({id}) => id === asked)) {
-    const start = () => chooseView(asked);
+  show();
+  if (asked && asked !== 'diagram') {
+    const start = () => {
+      chosen[setup.id] = asked;
+      interactive = true;
+      update();
+    };
     if (document.readyState === 'complete') start();
     else addEventListener('load', start, {once: true});
   }

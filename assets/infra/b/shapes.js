@@ -178,6 +178,7 @@ export const shapes = {
     return s;
   },
   server() { return tiles(3, 1.35, .36, .5); },
+  store() { return disks(3, .72, .5, .36); },
   // A MultiPaaS node: a crystal behind six rules
   crystal() {
     const gem = shape().solid(new CylinderGeometry(0, .85, 1.05, 6), {at: [0, .53, 0]}).solid(new CylinderGeometry(.85, 0, 1.05, 6), {at: [0, -.53, 0]});

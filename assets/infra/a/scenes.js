@@ -162,8 +162,6 @@ const appsScene = {
 const scale = {
   title: 'CarePath: scalable infra',
   summary: 'CarePath on AWS: a load balancer leads to a Kubernetes cluster with the app, a Temporal workflow that runs the agent with a model on Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and two Postgres databases. Terraform builds it. CloudFront is designed but has never run.',
-  note: 'Tested on AWS for about 1.5 hours on 27 December 2026, then taken down. The live demo runs on Google Cloud Run.',
-  noteShort: 'A 1.5-hour AWS test in December 2026. The live demo runs on Cloud Run.',
   gap: 2.2, tall: 1.12, open: 1.35, size: 1.16, yaw: .46, pitch: .34,
   frames: [{name: 'Kubernetes (EKS)', layers: ['app', 'agent', 'hub'], color: TEAL, pad: .34}],
   layers: [
@@ -230,7 +228,7 @@ const scale = {
       text: 'The second Postgres database on RDS. It holds the records and FHIR resources, and also Airflow’s own tables.'},
     {id: 'terraform', layer: 'base', kind: 'switches', icon: 'si-terraform', name: 'Terraform', hint: 'Builds all of it from code', at: [-4.6, .5], phone: [-3, 1.1], color: TEAL, main: true,
       text: 'Describes the whole AWS side as code. Three switches choose where the app, the agents and the data hub run: on AWS, or on Google Cloud Run. Terraform then makes only the parts that were chosen.',
-      facts: [['In the full test', '178 AWS resources']], actions: ['variant']},
+      facts: [['In the full test', '178 AWS resources']]},
     {id: 'registry', layer: 'base', kind: 'crates', name: 'Image registry', hint: 'Container images', at: [-1.5, .5], phone: [-.9, 1.1], color: TEAL,
       text: 'A private registry holds an image for each service that runs. The same code is tested in both shapes, for AWS and for Cloud Run.'},
     {id: 'secrets', layer: 'base', kind: 'vault', icon: 'lu-key-round', name: 'Secrets', hint: 'Each service reads only its own', at: [1.6, .5], phone: [1.2, 1.1], color: TEAL,
@@ -271,46 +269,4 @@ const scale = {
   ],
 };
 
-// The same app as it runs today. Reached from the switch in the `scale` scene.
-const cloudrun = {
-  title: 'CarePath on Google Cloud Run',
-  summary: 'CarePath as it runs today on Google Cloud Run: one service for the page, chat and data, an agent service with a Hugging Face model, and one instance for the whole data hub, with Postgres on Neon.',
-  note: 'The live demo: the same code as on AWS, folded into three services on Google Cloud Run.',
-  noteShort: 'The live demo: the same code, folded into three services.',
-  gap: 2.5, open: 1.1, yaw: .46, pitch: .34,
-  layers: [
-    {id: 'edge', level: 0, w: 3, d: 2, color: INK, quiet: true},
-    {id: 'app', level: 1, name: 'App', w: 5, d: 3.2, color: TEAL,
-      text: 'The page, chat and data are one service here. Separate services on AWS, one on Cloud Run: the code is the same, and only the way it’s assembled differs.',
-      facts: [['When nobody visits', 'It scales to zero']]},
-    {id: 'agent', level: 2, name: 'Agents', w: 5, d: 3.2, color: AMBER, at: [-2.75, 0], phone: [-1.6, 1.1], phoneSize: [2.9, 2.6],
-      text: 'On Cloud Run, a MultiPaaS node runs the agent’s cases instead of Temporal. Both offer the same API, so the app doesn’t change.'},
-    {id: 'hub', level: 2, name: 'Data hub', right: true, w: 5, d: 3.2, color: VIOLET, at: [2.75, 0], phone: [1.6, -1.1], phoneSize: [2.9, 2.6],
-      text: 'The real Kafka and Airflow, in containers beside the Hub API in a single instance. It starts with a visit and stops when it’s idle.'},
-    {id: 'base', level: 3, name: 'Outside', w: 8.4, d: 3, phoneSize: [6.2, 3.2], color: '#8fb4c9',
-      text: 'What the services rely on: a hosted Postgres database and a hosted model.'},
-  ],
-  parts: [
-    {id: 'browser', layer: 'edge', kind: 'globe', name: 'Browser', hint: 'Anyone can try the demo', at: [0, 0], color: INK, main: true,
-      text: 'The live demo is open to anyone. Visitors sign in as a made-up patient or as the admin.'},
-    {id: 'one', layer: 'app', kind: 'box', big: 1.7, icon: 'lu-heart-pulse', screen: 5, name: 'CarePath', hint: 'Page, chat and data in one service', at: [0, 0], color: TEAL, main: true,
-      text: 'The page, the Chat API and the Data API share one process. The chat still asks for data the same way as on AWS, but without a trip over the network.',
-      facts: [['Patient data', 'Synthetic, loaded into memory at each start']]},
-    {id: 'node', layer: 'agent', kind: 'node', icon: 'lu-bot', name: 'Agent service', hint: 'A MultiPaaS node', at: [0, 0], color: AMBER, main: true,
-      text: 'Runs the clinic agent’s cases. A case that needs a person is saved in Postgres, and stops until somebody decides.'},
-    {id: 'pipe', layer: 'hub', kind: 'kafka', icon: 'si-apachekafka', name: 'Kafka and Airflow', hint: 'The whole hub in one instance', at: [0, 0], color: VIOLET, main: true,
-      text: 'Kafka and Airflow start empty after a pause, in 35 to 60 seconds. Whatever was accepted is still in Postgres and gets queued again.'},
-    {id: 'neon', layer: 'base', kind: 'disks', icon: 'si-postgresql', name: 'Postgres', hint: 'Hosted by Neon', at: [1.9, .1], phone: [1.4, .1], color: INK, main: true,
-      text: 'Keeps the agents’ cases and approvals, and the data hub’s records, so they survive when a service sleeps.'},
-    {id: 'hf', layer: 'base', kind: 'orb', name: 'LLM', hint: 'Through Hugging Face', at: [-1.9, .1], phone: [-1.4, .1], color: VIOLET, main: true,
-      text: 'The agent uses DeepSeek V4.1 Flash here. In my test cases it was right more often than the model tried on Bedrock, for about a tenth of the cost.',
-      facts: [['Right endings', '125 of 125 test runs']]},
-  ],
-  wires: [
-    ['browser', 'one'], ['one', 'node', {color: AMBER}], ['one', 'pipe', {color: VIOLET}],
-    ['node', 'hf', {color: AMBER}], ['node', 'neon', {color: INK}], ['pipe', 'neon', {color: VIOLET}],
-  ],
-  walks: [],
-};
-
-export default {agentic, apps: appsScene, scale, cloudrun};
+export default {agentic, apps: appsScene, scale};

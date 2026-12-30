@@ -24,7 +24,13 @@ export const css = `
 .infra-b .spot.quiet .label{opacity:0}
 .infra-b .spot.hot.lead .label{opacity:1}
 .infra-b .tag{position:absolute;left:0;top:0;padding:3px 10px;border:1px solid rgba(239,245,249,.4);border-radius:20px;background:rgba(12,19,30,.85);font:600 11px/1.3 var(--mono);letter-spacing:.06em;pointer-events:none;transition:opacity .35s}
-.infra-b .foot{position:absolute;left:24px;right:24px;bottom:12px;display:flex;justify-content:center;gap:8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.45;pointer-events:none;transition:opacity .4s}
+.infra-b .bar{position:absolute;left:4px;right:4px;bottom:6px;z-index:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;pointer-events:none;transition:opacity .25s}
+.infra-b.open .bar{opacity:0;visibility:hidden}
+.infra-b .actions{display:flex;flex-wrap:wrap;gap:8px}
+.infra-b .actions>*{pointer-events:auto;border:0;border-radius:999px;padding:9px 16px;background:#15293a;box-shadow:inset 0 0 0 1px #3b6173;font:600 14px/1.5 inherit;font-family:inherit;color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s,box-shadow .2s}
+.infra-b .actions>:hover{background:#1c374a;box-shadow:inset 0 0 0 1px var(--teal)}
+.infra-b .actions .play{width:10px;height:11px;margin-right:8px;fill:var(--teal);stroke:none}
+.infra-b .foot{margin:0;color:var(--muted);font-size:13px}
 .infra-b.open .foot{opacity:0}
 .infra-b .panel{position:absolute;right:24px;top:50%;width:348px;max-height:calc(100% - 40px);overflow:auto;padding:22px 22px 16px;border:1px solid rgba(164,183,200,.22);border-radius:18px;background:linear-gradient(160deg,rgba(20,34,50,.9),rgba(12,20,31,.93));box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transform:translate(18px,-50%);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;user-select:text;-webkit-user-select:text;cursor:auto;z-index:1000}
@@ -57,7 +63,8 @@ export const css = `
 .infra-b.phone .spot.big .label{font-size:14px}
 .infra-b.phone .label em{font-size:10px}
 .infra-b.phone .hint{display:none}
-.infra-b.phone .foot{left:14px;right:14px;bottom:8px;font-size:11.5px}
+.infra-b.phone .bar{justify-content:center;text-align:center}
+.infra-b.phone .foot{order:-1;width:100%;font-size:12px}
 .infra-b.phone .panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:54%;padding:16px 16px 12px;transform:translateY(24px)}
 .infra-b.phone.open .panel{transform:none}
 .infra-b.phone .panel h3{font-size:18px;margin-bottom:7px}
