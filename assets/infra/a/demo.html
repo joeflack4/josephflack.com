@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setups &amp; Infra in 3D: version A</title>
+<link rel="stylesheet" href="../../../styles.css"></head>
+<body><div class="outer"><main class="canvas" data-layout="sticker"><div class="shell">
+<section class="setups"><h2>Setups &amp; Infra</h2>
+<div class="setup-tabs" role="tablist" aria-label="Setups and infrastructure"><button type="button" role="tab" data-id="agentic" aria-selected="true">My agentic dev setup</button><button type="button" role="tab" data-id="apps" aria-selected="false">Agent-app infrastructure</button><button type="button" role="tab" data-id="scale" aria-selected="false">CarePath: scalable infra</button></div>
+<div id="stage"></div></section>
+</div></main></div>
+<script type="module">
+import {mount} from './main.js';
+const tabs = [...document.querySelectorAll('[role=tab]')], ids = tabs.map(t => t.dataset.id);
+const start = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+const mark = id => tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.id === id));
+window.view = mount(document.getElementById('stage'), {scene: start});
+mark(start);
+tabs.forEach(t => t.addEventListener('click', () => { view.setScene(t.dataset.id); mark(t.dataset.id); }));
+</script></body></html>
