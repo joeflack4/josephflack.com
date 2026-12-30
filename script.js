@@ -8,6 +8,7 @@ const projects = [
     features: 'Gmail labels become collapsible groups you can work through in batches. Suggested labels stay in a review queue until you approve them. You can reply inline, act on several messages at once, or run a Claude skill such as drafting a follow-up from a thread.',
     implementation: 'A React and TypeScript frontend uses TanStack Query to talk to a Python and FastAPI backend. Each hosted instance runs as a single service, with PostgreSQL and psycopg storing message metadata and preferences. The Gmail API supplies full message bodies on demand, with mailbox access granted through OAuth 2.0 with PKCE.',
     repo: 'joeflack4/winnowbox', action: 'Live app',
+    appLinks: [{label: 'Download preview (self-hosted)', url: 'https://jf4.dev/winnowbox-download'}],
     extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@winnowbox'}]
   },
   {
@@ -60,21 +61,22 @@ const projects = [
     repo: 'joeflack4/CarePath', action: 'Demo'
   },
   {
-    slug: 'content-desk', name: 'Content Desk', category: 'Publishing',
+    slug: 'genonaut', name: 'Genonaut', category: 'AI / Creative Tools',
+    summary: 'Explore and compare generative art',
+    image: 'genonaut.webp', alt: 'Genonaut gallery of generated llama images with search, source and tag filters',
+    introduction: 'A workspace for exploring generative art across models and prompts, then finding the experiments worth building on.',
+    features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep. A tag-based recommender uses those preferences to suggest new directions.',
+    implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and a separate Python recommender handles suggestions. ComfyUI runs the image-generation workflows.',
+    repo: 'joeflack4/genonaut'
+  },
+  {
+    slug: 'content-desk', name: 'Content Desk', category: 'Publishing', catalogOnly: true,
     summary: 'Plan and organize posts across platforms',
     image: 'content-desk.webp', alt: 'Content Desk showing grouped publishing batches with sample posts and priorities',
     introduction: 'A publishing workspace for turning one idea into a coordinated set of articles, social posts and videos, with the drafts and decisions in one place.',
     features: 'Group related posts into publishing batches, set their order and edit the copy for each platform. The desk flags missing links, unfinished notes and posts that exceed platform limits. You can link ideas to GitHub issues or use the local Claude Code chat to request edits with an undo option.',
     implementation: 'A React and TypeScript interface uses TanStack Table and talks to a Python and FastAPI backend with SQLAlchemy and Alembic. The local app works with Markdown files in a Git repository and uses SQLite. The hosted edition runs as a single service with separate PostgreSQL schemas for each team and an optional GitHub App integration.',
     repo: 'joeflack4/content-desk', action: 'Live app'
-  },
-  {
-    slug: 'genonaut', name: 'Genonaut', category: 'Creative tools', catalogOnly: true,
-    image: 'genonaut.webp', alt: 'Genonaut logo',
-    introduction: 'A workspace for exploring generative art across models and prompts, then finding the experiments worth building on.',
-    features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep. A tag-based recommender uses those preferences to suggest new directions.',
-    implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and a separate Python recommender handles suggestions. ComfyUI runs the image-generation workflows.',
-    repo: 'joeflack4/genonaut'
   },
   {
     slug: 'seekr', name: 'Seekr', category: 'Productivity', catalogOnly: true,

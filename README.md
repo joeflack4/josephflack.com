@@ -19,11 +19,11 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 
 ## Editing the site
 
-- Edit the project order, copy, images and destinations in `script.js`. Homepage cards follow that order after filtering out entries marked `catalogOnly`. The directory currently ends with Genonaut, Seekr, then XFormTest. A project’s slug matches both its HTML filename stem and its grid’s `data-page`.
+- Edit the project order, copy, images and destinations in `script.js`. Homepage cards follow that order after filtering out entries marked `catalogOnly`. The directory currently ends with Content Desk, Seekr, then XFormTest. A project’s slug matches both its HTML filename stem and its grid’s `data-page`.
 - Add `video: {id: '…'}` to a project to show a YouTube player in place of its image, with optional `start` seconds and `list` playlist ID. Keep `image`: it fills in while the player loads or if YouTube fails, and it's used on the homepage card.
 - Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
 - Edit the header template at the end of `script.js` to change the site name or navigation on every page.
-- Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut logo from `docs/assets/logo.jpeg` in that project, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
+- Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut screenshot is an optimized copy of `media/genonaut/portfolio-screenshots/genonaut-gallery.jpeg` in the content repo, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
 - Screenshot candidates for Seekr, CarePath and VizPilot are in `media/<project>/portfolio-screenshots/` in the content repo. The CarePath and VizPilot images are optimized copies of `carepath-screens1.png` and `vizpilot-screen.png` there. Copy a selected image into `assets/` and update the corresponding project entry when using one.
 
 ## Production deploys

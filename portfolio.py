@@ -73,10 +73,10 @@ def check_page(file, home_ids):
 def test():
     home_ids = set()
     home_links = check_page(Path("index.html"), home_ids)
-    if not {"projects.html", "content-desk.html"} <= home_links or "seekr.html" in home_links:
-        raise SystemExit("Expected Content Desk and the project directory on the homepage")
+    if not {"projects.html", "genonaut.html"} <= home_links or "seekr.html" in home_links:
+        raise SystemExit("Expected Genonaut and the project directory on the homepage")
     catalog_links = check_page(Path("projects.html"), home_ids) - {"projects.html"}
-    catalog_only = {"genonaut.html", "seekr.html", "xformtest.html"}
+    catalog_only = {"content-desk.html", "seekr.html", "xformtest.html"}
     if catalog_links != (home_links - {"projects.html"}) | catalog_only or home_links & catalog_only:
         raise SystemExit("Expected six homepage projects and three more in the directory")
     for link in sorted(catalog_links):
