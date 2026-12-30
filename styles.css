@@ -110,6 +110,56 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   color: var(--teal);
 }
 
+/* Numbered project names on the projects page */
+.catalog:has([data-page=projects]) h1 {
+  padding-bottom: 22px;
+}
+
+[data-page=projects] {
+  counter-reset: project;
+}
+
+[data-page=projects] .detail {
+  counter-increment: project;
+  padding: 26px 0 44px;
+  border: 0;
+}
+
+[data-page=projects] .detail:last-child {
+  padding-bottom: 16px;
+}
+
+[data-page=projects] h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+[data-page=projects] h2::before {
+  content: counter(project, decimal-leading-zero) / "";
+  padding: 7px 10px;
+  border: 1px solid #42858a;
+  border-radius: 7px;
+  background: #13363d;
+  color: var(--teal);
+  font: 600 17px var(--mono);
+  letter-spacing: 0;
+}
+
+[data-page=projects] h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+
+[data-page=projects] .entry:hover h2,
+[data-page=projects] .entry:focus-visible h2 {
+  color: var(--teal);
+}
+
 .project-overview {
   --overview-gap: clamp(24px, 3.5vw, 52px);
   display: grid;
