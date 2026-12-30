@@ -35,10 +35,18 @@ const projects = [
     summary: 'A conversational, creative multiplayer world',
     image: 'speechcraft.jpg', alt: 'A landscape built from blocks in SpeechCraft',
     introduction: 'Build in a shared voxel world by telling Pip, a little lantern robot, what you want to make. Point at the spot and give it a job.',
+    overview: 'Currently live with multiplayer!',
     features: 'Players can speak or type requests to build, edit or undo changes together. Pip uses where the player is standing or pointing to place the work in the world. Sessions can run in creative or survival mode over a local network or on an invite-only server.',
     implementation: 'The TypeScript client uses Three.js and a Web Worker for voxel meshing. A Node.js and Express server maintains the world, validates commands against a catalogue of actions and broadcasts block changes over WebSockets. The Electron desktop app bundles whisper.cpp for local speech transcription, and the server stores worlds as JSON with backups.',
-    repo: 'joeflack4/speech-craft', live: 'speech-craft-wiki', action: 'Visit the player wiki',
-    extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@playspeechcraft'}]
+    repo: 'joeflack4/speech-craft', action: 'Play on Web',
+    appLinks: [
+      {label: 'Download', url: 'https://jf4.dev/download-speechcraft'},
+      {label: 'Wiki', url: 'https://jf4.dev/speech-craft-wiki'}
+    ],
+    extraLinks: [
+      {label: 'YouTube Playlist', url: 'https://www.youtube.com/playlist?list=PLaBQxVvU16us'},
+      {label: 'YouTube Channel', url: 'https://www.youtube.com/@playspeechcraft'}
+    ]
   },
   {
     slug: 'carepath', name: 'CarePath', category: 'Health tech',
@@ -64,7 +72,7 @@ const projects = [
     introduction: 'A workspace for exploring generative art across models and prompts, then finding the experiments worth building on.',
     features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep. A tag-based recommender uses those preferences to suggest new directions.',
     implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and a separate Python recommender handles suggestions. ComfyUI runs the image-generation workflows.',
-    repo: 'joeflack4/genonaut', action: 'Join the waitlist', actionUrl: 'https://forms.gle/2e2uC3owXLNNS4tTA'
+    repo: 'joeflack4/genonaut'
   },
   {
     slug: 'seekr', name: 'Seekr', category: 'Productivity', catalogOnly: true,
@@ -78,10 +86,10 @@ const projects = [
   {
     slug: 'xformtest', name: 'XFormTest', category: 'Testing tools', catalogOnly: true,
     image: 'xformtest.webp', alt: 'XFormTest wordmark with a checkmark inside the X',
-    introduction: 'Run through the same survey scenarios after every edit, before the form goes out to a field team.',
+    introduction: 'The only test framework I know of for XForms',
     features: 'XFormTest replays scripted answers through an Open Data Kit survey and checks the results you expect. You can write scenarios around branching, calculated answers and other rules, then rerun those scenarios as the form evolves.',
     implementation: 'The Java command-line runner uses JavaRosa, the open-source XForms engine behind ODK Collect, to load and exercise XML forms. Survey authors can start with an XLSForm spreadsheet and convert it to XML with a tool such as pyxform. The repository includes Gradle and Maven builds.',
-    repo: 'PMA-2020/xform-test', action: 'Quick start', actionUrl: 'https://github.com/PMA-2020/xform-test#quick-start'
+    repo: 'PMA-2020/xform-test'
   }
 ];
 
@@ -89,7 +97,7 @@ const grid = document.getElementById('grid');
 const page = grid.dataset.page;
 function renderProject(project) {
   const {slug, name, category, summary, image, alt, introduction, overview, features, implementation,
-    repo, restricted, live, action, actionUrl = `https://jf4.dev/${live || slug}`, extraLinks = []} = project;
+    repo, restricted, live, action, appLinks = [], extraLinks = []} = project;
   const preview = `<img src="assets/${image}" alt="${alt}">`;
   if (!page) {
     return `<article class="card"><a href="${slug}.html">
@@ -113,13 +121,17 @@ function renderProject(project) {
       <p>${features}</p>
       <p>${implementation}</p>
     </div>`;
+  const links = [
+    ...(listing ? [{label: 'See more', url: `${slug}.html`, title: `See more about ${name}`}] : []),
+    ...(action ? [{label: action, url: `https://jf4.dev/${live || slug}`}] : []),
+    ...appLinks,
+    {label: `GitHub${restricted ? ' (private)' : ''}`, url: `https://github.com/${repo}`},
+    ...extraLinks
+  ];
   return `<article class="detail">
     ${listing ? `<a class="entry" href="${slug}.html" aria-labelledby="${headingId}">${content}</a>` : content}
     <div class="actions">
-      ${listing ? `<a class="btn" href="${slug}.html" aria-label="See more about ${name}">See more</a>` : ''}
-      <a class="btn${listing ? ' secondary' : ''}" href="${actionUrl}">${action}</a>
-      <a class="btn secondary" href="https://github.com/${repo}">GitHub${restricted ? ' (private)' : ''}</a>
-      ${extraLinks.map(({label, url}) => `<a class="btn secondary" href="${url}">${label}</a>`).join('')}
+      ${links.map(({label, url, title}, index) => `<a class="btn${index ? ' secondary' : ''}" href="${url}"${title ? ` aria-label="${title}"` : ''}>${label}</a>`).join('')}
     </div></article>`;
 }
 
