@@ -15,12 +15,13 @@ The site uses plain HTML, CSS and JavaScript with no package install or build st
 | `make deploy-local` | `python3 portfolio.py deploy-local` | Run checks, then serve at http://127.0.0.1:8000/. Stop with Ctrl-C. |
 | `make deploy` | `python3 portfolio.py deploy` | Run local checks, then request a deployment of GitHub's `main` branch. Requires an authenticated GitHub CLI. |
 
-Checks run `script.js` in Node with stand-ins for the project grid and shared footer. They verify the homepage, the project directory, all nine detail pages, local links and assets, page anchors, unique IDs, and image source and alt attributes. Check external destinations and responsive layouts in a browser.
+Checks run `script.js` in Node with stand-ins for the project grid and the shared header and footer. They verify the homepage, the project directory, all nine detail pages, local links and assets, page anchors, unique IDs, and image source and alt attributes. Check external destinations and responsive layouts in a browser.
 
 ## Editing the site
 
 - Edit the project order, copy, images and destinations in `script.js`. Homepage cards follow that order after filtering out entries marked `catalogOnly`. The directory currently ends with Genonaut, Seekr, then XFormTest. A project’s slug matches both its HTML filename stem and its grid’s `data-page`.
-- Edit `socialProfiles` in `script.js` to update a social link. It renders the icon-only links in the homepage header and the labeled footer shared by every page.
+- Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
+- Edit the header template at the end of `script.js` to change the site name or navigation on every page.
 - Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut logo from `docs/assets/logo.jpeg` in that project, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
 - Screenshot candidates for Seekr and CarePath are in `media/seekr/portfolio-screenshots/` and `media/carepath/portfolio-screenshots/` in the content repo. Copy a selected image into `assets/` and update the corresponding project entry when using one.
 

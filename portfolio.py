@@ -37,20 +37,20 @@ class Page(HTMLParser):
 def check_page(file, home_ids):
     page = Page()
     page.feed(file.read_text(encoding="utf-8"))
-    if not {"grid", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
-        raise SystemExit("Missing project grid, shared footer, stylesheet or script reference")
+    if not {"grid", "site-header", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
+        raise SystemExit("Missing project grid, shared header or footer, stylesheet or script reference")
 
     # Capture the generated markup without installing a browser or DOM package.
     rendered = subprocess.check_output(["node", "-e", """
         const nodes = {
             grid: {dataset: {page: process.argv[1]}},
+            'site-header': {},
             'site-footer': {},
         };
-        if (process.argv[2] === 'true') nodes['header-social'] = {};
         global.document = {getElementById: id => nodes[id] ?? null};
         require('./script.js');
         process.stdout.write(Object.values(nodes).map(node => node.innerHTML).join(''));
-    """, page.slug, str("header-social" in page.ids).lower()], text=True)
+    """, page.slug], text=True)
     page.feed(rendered)
     page.close()
     expected = {"index": 6, "projects": 9}.get(file.stem, 1)
@@ -75,7 +75,7 @@ def test():
     home_links = check_page(Path("index.html"), home_ids)
     if not {"projects.html", "content-desk.html"} <= home_links or "seekr.html" in home_links:
         raise SystemExit("Expected Content Desk and the project directory on the homepage")
-    catalog_links = check_page(Path("projects.html"), home_ids)
+    catalog_links = check_page(Path("projects.html"), home_ids) - {"projects.html"}
     catalog_only = {"genonaut.html", "seekr.html", "xformtest.html"}
     if catalog_links != (home_links - {"projects.html"}) | catalog_only or home_links & catalog_only:
         raise SystemExit("Expected six homepage projects and three more in the directory")
