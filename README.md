@@ -1,6 +1,8 @@
 # josephflack.com
 
-Static HTML, CSS and JavaScript starter based on the selected Technical Studio layout #4 (compact sticker, six project cards, centered waving sticker in About).
+Joe Flack’s software portfolio. The homepage features six projects, and the [project directory](projects.html) links to all nine project pages.
+
+[![Portfolio demo showing project navigation](docs/media/pr/deploy/hostinger-static/portfolio-tour.gif)](docs/media/pr/deploy/hostinger-static/portfolio-tour.mp4)
 
 ## Local commands
 
@@ -11,16 +13,21 @@ The site uses plain HTML, CSS and JavaScript with no package install or build st
 | --- | --- | --- |
 | `make test` | `python3 portfolio.py test` | Run the static site checks. |
 | `make deploy-local` | `python3 portfolio.py deploy-local` | Run checks, then serve at http://127.0.0.1:8000/. Stop with Ctrl-C. |
-| `make deploy` | `python3 portfolio.py deploy` | Run checks, then exit with an error until a web deployment target is configured and implemented. |
+| `make deploy` | `python3 portfolio.py deploy` | Run local checks, then request a deployment of GitHub's `main` branch. Requires an authenticated GitHub CLI. |
 
-Checks run the card script in Node with a stand-in for the project grid.
-They verify the homepage, projects.html, six linked detail pages, local HTML and card file references, page anchors,
-unique IDs and image src/alt attributes. They skip external URLs and visual layout.
+Checks run `script.js` in Node with stand-ins for the project grid and shared footer. They verify the homepage, the project directory, all nine detail pages, local links and assets, page anchors, unique IDs, and image source and alt attributes. Check external destinations and responsive layouts in a browser.
 
-## Starting point
+## Editing the site
 
-- The design and existing assets were copied from Joe's private interactive preview.
-- Edit the shared project descriptions, screenshots and links in `script.js`. Each detail page uses its filename stem as the grid's `data-page` value.
-- The stickers are `07-approved.png` and `01-good-morning.png` from the content repository. All six projects use screenshots. MultiPaaS and Seekr repository links require access. SpeechCraft links to the player wiki.
-- The existing WordPress site is untouched. Before a future cutover, consult the existing read-only WordPress migration inventory at `~/projects/_agent-sessions/job-hunt/site-upgrade-plan.md` to preserve legacy URLs and downloads.
-- GitHub origin is https://github.com/joeflack4/josephflack.com.git. Web deployment is pending.
+- Edit the project order, copy, images and destinations in `script.js`. Homepage cards follow that order after filtering out entries marked `catalogOnly`. The directory currently ends with Genonaut, Seekr, then XFormTest. A project’s slug matches both its HTML filename stem and its grid’s `data-page`.
+- Edit `socialProfiles` in `script.js` to update a social link. It renders the icon-only links in the homepage header and the labeled footer shared by every page.
+- Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut logo from `docs/assets/logo.jpeg` in that project, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
+- Screenshot candidates for Seekr and CarePath are in `media/seekr/portfolio-screenshots/` and `media/carepath/portfolio-screenshots/` in the content repo. Copy a selected image into `assets/` and update the corresponding project entry when using one.
+
+## Production deploys
+
+The production domain is [josephflack.com](https://josephflack.com/). Pull requests run the site checks. Pushes to `main` and manual deployments run the checks, upload a versioned release to Hostinger over certificate-verified FTPS, and switch the active release after upload. The deployment verifies the public pages and assets over HTTPS and restores the previous routing config if those checks fail.
+
+GitHub Actions reads the repository secret `HOSTINGER_FTPS`. Store a JSON object with `host` (the TLS certificate hostname), `username`, `password`, and, if hPanel lists a distinct FTP endpoint, `address`. Use a dedicated Hostinger FTP account rooted at the site's `/public_html`.
+
+To undo a site update, revert its changes in a pull request and merge. To restore WordPress, use the verified pre-cutover Hostinger files and database backup. Older static releases remain in `portfolio-releases` and can be removed from Hostinger File Manager after confirming they are no longer needed.

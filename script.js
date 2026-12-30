@@ -1,47 +1,94 @@
 const projects = [
   {
-    name: 'Winnowbox', category: 'Productivity', summary: 'AI-assisted email organization',
+    slug: 'winnowbox', name: 'Winnowbox', category: 'Productivity',
+    summary: 'AI-assisted email organization',
     image: 'winnowbox.webp', alt: 'Winnowbox inbox grouped by label',
-    description: 'Winnowbox groups Gmail messages by label. You can review a suggested label before applying it, then run your own Claude skills directly from a message.',
-    repo: 'joeflack4/winnowbox', action: 'Open Winnowbox'
+    introduction: 'A Gmail client that lets you review your inbox in groups and run your own AI workflows from the messages that need them.',
+    features: 'Gmail labels become collapsible groups you can work through in batches. Suggested labels stay in a review queue until you approve them. You can reply inline, act on several messages at once, or run a Claude skill such as drafting a follow-up from a thread.',
+    implementation: 'A React and TypeScript frontend uses TanStack Query to talk to a Python and FastAPI backend. Each hosted instance runs as a single service, with PostgreSQL and psycopg storing message metadata and preferences. The Gmail API supplies full message bodies on demand, with mailbox access granted through OAuth 2.0 with PKCE.',
+    repo: 'joeflack4/winnowbox', action: 'Open Winnowbox',
+    extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@winnowbox'}]
   },
   {
-    name: 'MultiPaaS', category: 'Infrastructure', summary: 'Permission-aware agent infrastructure',
+    slug: 'multipaas', name: 'MultiPaaS', category: 'Infrastructure',
+    summary: 'Permission-aware agent infrastructure',
     image: 'multipaas.png', alt: 'MultiPaaS demo dashboard with agent runs, approvals and costs',
-    description: 'MultiPaaS gives each app its own agent service, database and keys. Teams can set spending limits, require human approval for specific actions and trace the steps behind a failed run.',
-    repo: 'joeflack4/MultiPaaS', restricted: true, live: 'multipaas-demo', action: 'View demo (sign-in required)'
+    introduction: 'A platform for putting agents inside existing apps, with rules for what they can do and a record of what they actually did.',
+    features: 'Apps keep their own users, data and screens while MultiPaaS handles model calls and tool execution. Each app can set spending limits and require human approval for specific actions. The Control Center gives operators one place to check deployment health, watch costs, review approvals and trace failed runs.',
+    implementation: 'Each app instance gets its own deployment of the Python and FastAPI agent service, built with Pydantic AI, plus its own PostgreSQL database, credentials and policies. The separate Control Center uses React, TypeScript, Node.js, Express and PostgreSQL. A Python library can embed the engine directly, and the Node.js and TypeScript SDK connects apps to a deployed service and exposes app actions as tools.',
+    repo: 'joeflack4/MultiPaaS', restricted: true, live: 'multipaas-demo',
+    action: 'View demo (sign-in required)',
+    extraLinks: [{label: 'Documentation', url: 'https://multipaas.jf4.dev/docs/'}]
   },
   {
-    name: 'VizPilot', category: 'Data visualization', summary: 'Explore data through guided visualization',
+    slug: 'vizpilot', name: 'VizPilot', category: 'Data visualization',
+    summary: 'Explore data through guided visualization',
     image: 'vizpilot.png', alt: 'VizPilot assistant refining a population chart by continent',
-    description: 'Upload a dataset and VizPilot suggests charts that suit its columns. You can change the grouping or measure yourself, or ask the assistant to make the same edit in plain language.',
+    introduction: 'Explore a dataset by clicking through chart controls or asking for a change in plain language. Either way, you can step back through every edit.',
+    features: 'Upload a CSV, TSV or JSON file and see which chart types fit its columns and why. The assistant can explain a chart or change its grouping, measure or filters using the same actions as the editor. You can publish a read-only chart while keeping the source dataset private.',
+    implementation: 'The TypeScript app uses React for the editor, D3 and Observable Plot for rendering, and an Express API backed by PostgreSQL. The shared VizKit library defines chart types and actions for both the editor and assistant. Guests can keep their work in their browser, and a dedicated MultiPaaS service runs the hosted assistant.',
     repo: 'jiggie-labs/vizpilot', action: 'Try VizPilot'
   },
   {
-    name: 'SpeechCraft', category: 'Games / AI', summary: 'A conversational, creative multiplayer world',
+    slug: 'speechcraft', name: 'SpeechCraft', category: 'Games / AI',
+    summary: 'A conversational, creative multiplayer world',
     image: 'speechcraft.jpg', alt: 'A landscape built from blocks in SpeechCraft',
-    description: 'SpeechCraft is a multiplayer voxel sandbox. Players can describe what they want to build to an in-game helper, which turns their words into a sequence of actions in the shared world.',
-    repo: 'joeflack4/speech-craft', live: 'speech-craft-wiki', action: 'Visit the player wiki'
+    introduction: 'Build in a shared voxel world by telling Pip, a little lantern robot, what you want to make. Point at the spot and give it a job.',
+    features: 'Players can speak or type requests to build, edit or undo changes together. Pip uses where the player is standing or pointing to place the work in the world. Sessions can run in creative or survival mode over a local network or on an invite-only server.',
+    implementation: 'The TypeScript client uses Three.js and a Web Worker for voxel meshing. A Node.js and Express server maintains the world, validates commands against a catalogue of actions and broadcasts block changes over WebSockets. The Electron desktop app bundles whisper.cpp for local speech transcription, and the server stores worlds as JSON with backups.',
+    repo: 'joeflack4/speech-craft', live: 'speech-craft-wiki', action: 'Visit the player wiki',
+    extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@playspeechcraft'}]
   },
   {
-    name: 'CarePath', category: 'Health tech', summary: 'AI-powered health record experience',
+    slug: 'carepath', name: 'CarePath', category: 'Health tech',
+    summary: 'AI-powered health record experience',
     image: 'carepath.png', alt: 'CarePath growth chart inside a health record',
-    description: 'CarePath brings growth charts, lab results and an AI assistant into a patient record. Clinicians can review proposed changes to lab data and inspect what an agent did before approving its work.',
+    introduction: 'A health-record demo where patients can ask questions about the same record that drives their charts, and clinic staff can see the evidence behind a proposed correction.',
+    features: 'Growth charts, labs, the clinical timeline and chat all draw from the same FHIR R4 record. Incoming HL7 v2 lab messages feed the record. A clinic agent can investigate a rejected result, show its evidence, ask staff to approve a correction and verify that the change reached the record.',
+    implementation: 'The public demo serves a React and TypeScript interface alongside Python and FastAPI APIs, with synthetic records. Terraform defines a separate AWS deployment: chat and data APIs run on Amazon EKS with MongoDB, and agent workers use Temporal backed by Amazon RDS for PostgreSQL and call Amazon Bedrock for inference. CloudFront serves the frontend from a private S3 bucket and routes API traffic through an internal Application Load Balancer. Amazon ECR stores container images, and Systems Manager Parameter Store holds configuration and secrets.',
     repo: 'joeflack4/CarePath', action: 'Explore the demo'
   },
   {
-    name: 'Seekr', category: 'Productivity', summary: 'A smarter job search workflow',
+    slug: 'content-desk', name: 'Content Desk', category: 'Publishing',
+    summary: 'Plan and organize posts across platforms',
+    image: 'content-desk.webp', alt: 'Content Desk showing grouped publishing batches with sample posts and priorities',
+    introduction: 'A publishing workspace for turning one idea into a coordinated set of articles, social posts and videos, with the drafts and decisions in one place.',
+    features: 'Group related posts into publishing batches, set their order and edit the copy for each platform. The desk flags missing links, unfinished notes and posts that exceed platform limits. You can link ideas to GitHub issues or use the local Claude Code chat to request edits with an undo option.',
+    implementation: 'A React and TypeScript interface uses TanStack Table and talks to a Python and FastAPI backend with SQLAlchemy and Alembic. The local app works with Markdown files in a Git repository and uses SQLite. The hosted edition runs as a single service with separate PostgreSQL schemas for each team and an optional GitHub App integration.',
+    repo: 'joeflack4/content-desk', action: 'Open Content Desk'
+  },
+  {
+    slug: 'genonaut', name: 'Genonaut', category: 'Creative tools', catalogOnly: true,
+    image: 'genonaut.webp', alt: 'Genonaut logo',
+    introduction: 'A workspace for exploring generative art across models and prompts, then finding the experiments worth building on.',
+    features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep. A tag-based recommender uses those preferences to suggest new directions.',
+    implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and a separate Python recommender handles suggestions. ComfyUI runs the image-generation workflows.',
+    repo: 'joeflack4/genonaut', action: 'Join the waitlist', actionUrl: 'https://forms.gle/2e2uC3owXLNNS4tTA'
+  },
+  {
+    slug: 'seekr', name: 'Seekr', category: 'Productivity', catalogOnly: true,
+    summary: 'A smarter job search workflow',
     image: 'seekr.png', alt: 'Seekr map of job postings grouped into role families',
-    description: 'Seekr turns a list of job postings into a map of related roles. Import a spreadsheet or connect a Google Sheet to search postings, compare skill requirements and decide what to learn next.',
+    introduction: 'Turn the jobs you are actually considering into a map of related roles, and see which skills those jobs ask for most.',
+    features: 'Import a spreadsheet, sync a Google Sheet or paste a job link. A role-family map groups related postings, while full-text search helps you find specific jobs. Skill-gap reports compare your skills with the requirements across your search or within a particular kind of role.',
+    implementation: 'The Python app runs as a single FastAPI service with Jinja templates and a PostgreSQL database. Scikit-learn uses TF-IDF and k-means to group postings, then t-SNE to lay them out on a two-dimensional map. PostgreSQL row-level security keeps each account’s imports and results separate.',
     repo: 'joeflack4/job-hunt', restricted: true, action: 'Open Seekr'
+  },
+  {
+    slug: 'xformtest', name: 'XFormTest', category: 'Testing tools', catalogOnly: true,
+    image: 'xformtest.webp', alt: 'XFormTest wordmark with a checkmark inside the X',
+    introduction: 'Run through the same survey scenarios after every edit, before the form goes out to a field team.',
+    features: 'XFormTest replays scripted answers through an Open Data Kit survey and checks the results you expect. You can write scenarios around branching, calculated answers and other rules, then rerun those scenarios as the form evolves.',
+    implementation: 'The Java command-line runner uses JavaRosa, the open-source XForms engine behind ODK Collect, to load and exercise XML forms. Survey authors can start with an XLSForm spreadsheet and convert it to XML with a tool such as pyxform. The repository includes Gradle and Maven builds.',
+    repo: 'PMA-2020/xform-test', action: 'Quick start', actionUrl: 'https://github.com/PMA-2020/xform-test#quick-start'
   }
 ];
 
 const grid = document.getElementById('grid');
 const page = grid.dataset.page;
 function renderProject(project) {
-  const {name, category, summary, image, alt, description, repo, restricted, live, action} = project;
-  const slug = name.toLowerCase();
+  const {slug, name, category, summary, image, alt, introduction, features, implementation,
+    repo, restricted, live, action, actionUrl = `https://jf4.dev/${live || slug}`, extraLinks = []} = project;
   const preview = `<img src="assets/${image}" alt="${alt}">`;
   if (!page) {
     return `<article class="card"><a href="${slug}.html">
@@ -50,17 +97,67 @@ function renderProject(project) {
       <h3>${name}</h3><p>${summary}</p></div></a></article>`;
   }
   const listing = page === 'projects';
-  const heading = listing ? `<h2>${name} →</h2>` : `<h1>${name}</h1>`;
-  const content = `<p class="eyebrow">${category.toUpperCase()}</p>${heading}
-    ${preview}<p class="description">${description}</p>`;
+  const headingId = `project-${slug}`;
+  const heading = listing
+    ? `<h2 id="${headingId}">${name}</h2>`
+    : `<h1 id="${headingId}">${name}</h1>`;
+  const content = `${heading}
+    <div class="project-overview">
+      <p class="project-introduction">${introduction}</p>
+      ${preview}
+    </div>
+    <div class="project-description">
+      <p class="eyebrow">${category}</p>
+      <p>${features}</p>
+      <p>${implementation}</p>
+    </div>`;
   return `<article class="detail">
-    ${listing ? `<a class="entry" href="${slug}.html">${content}</a>` : content}
+    ${listing ? `<a class="entry" href="${slug}.html" aria-labelledby="${headingId}">${content}</a>` : content}
     <div class="actions">
-      <a class="btn" href="https://jf4.dev/${live || slug}">${action}</a>
+      ${listing ? `<a class="btn" href="${slug}.html" aria-label="See more about ${name}">See more</a>` : ''}
+      <a class="btn${listing ? ' secondary' : ''}" href="${actionUrl}">${action}</a>
       <a class="btn secondary" href="https://github.com/${repo}">GitHub${restricted ? ' (private)' : ''}</a>
+      ${extraLinks.map(({label, url}) => `<a class="btn secondary" href="${url}">${label}</a>`).join('')}
     </div></article>`;
 }
 
 grid.innerHTML = projects
-  .filter(project => !page || page === 'projects' || project.name.toLowerCase() === page)
+  .filter(project => page === 'projects' || (page ? project.slug === page : !project.catalogOnly))
   .map(renderProject).join('');
+
+const socialProfiles = [
+  {
+    name: 'YouTube', url: 'https://www.youtube.com/channel/UCCkMf_LNbbMfpGTIsd7R-Ww',
+    path: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'
+  },
+  {
+    name: 'X', url: 'https://x.com/joeflack4',
+    path: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'
+  },
+  {
+    name: 'Bluesky', url: 'https://bsky.app/profile/joeflack4.bsky.social',
+    path: 'M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z'
+  },
+  {
+    name: 'LinkedIn', url: 'https://www.linkedin.com/in/joeflack4/',
+    path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z'
+  },
+  {
+    name: 'Medium', url: 'https://medium.com/@joeflack4',
+    path: 'M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z'
+  }
+];
+
+function renderSocialLinks(showLabels) {
+  return socialProfiles.map(({name, url, path}) => `
+    <a href="${url}"${showLabels ? '' : ` aria-label="${name}"`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>
+      ${showLabels ? `<span>${name}</span>` : ''}
+    </a>`).join('');
+}
+
+const footer = document.getElementById('site-footer');
+footer.innerHTML = `<nav class="social-links" aria-label="Social media">${renderSocialLinks(true)}</nav>`;
+
+const headerSocial = document.getElementById('header-social');
+if (headerSocial) headerSocial.innerHTML = renderSocialLinks(false);

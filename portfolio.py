@@ -37,19 +37,23 @@ class Page(HTMLParser):
 def check_page(file, home_ids):
     page = Page()
     page.feed(file.read_text(encoding="utf-8"))
-    if "grid" not in page.ids or not {"styles.css", "script.js"} <= page.refs:
-        raise SystemExit("Missing project grid, stylesheet or script reference")
+    if not {"grid", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
+        raise SystemExit("Missing project grid, shared footer, stylesheet or script reference")
 
-    # Capture the generated cards without installing a browser or DOM package.
-    cards = subprocess.check_output(["node", "-e", """
-        const grid = {dataset: {page: process.argv[1]}};
-        global.document = {getElementById: id => id === 'grid' ? grid : null};
+    # Capture the generated markup without installing a browser or DOM package.
+    rendered = subprocess.check_output(["node", "-e", """
+        const nodes = {
+            grid: {dataset: {page: process.argv[1]}},
+            'site-footer': {},
+        };
+        if (process.argv[2] === 'true') nodes['header-social'] = {};
+        global.document = {getElementById: id => nodes[id] ?? null};
         require('./script.js');
-        process.stdout.write(grid.innerHTML);
-    """, page.slug], text=True)
-    page.feed(cards)
+        process.stdout.write(Object.values(nodes).map(node => node.innerHTML).join(''));
+    """, page.slug, str("header-social" in page.ids).lower()], text=True)
+    page.feed(rendered)
     page.close()
-    expected = 6 if file.stem in ("index", "projects") else 1
+    expected = {"index": 6, "projects": 9}.get(file.stem, 1)
     if page.cards != expected or page.slug != ("" if file.stem == "index" else file.stem):
         raise SystemExit(f"{file}: wrong project count or page identifier")
     if file.stem == "index":
@@ -68,15 +72,16 @@ def check_page(file, home_ids):
 
 def test():
     home_ids = set()
-    links = check_page(Path("index.html"), home_ids)
-    if "projects.html" not in links or len(links) != 7:
-        raise SystemExit("Expected six project links and the project directory")
-    links.remove("projects.html")
-    if check_page(Path("projects.html"), home_ids) != links:
-        raise SystemExit("Project directory links differ from the homepage")
-    for link in sorted(links):
+    home_links = check_page(Path("index.html"), home_ids)
+    if not {"projects.html", "content-desk.html"} <= home_links or "seekr.html" in home_links:
+        raise SystemExit("Expected Content Desk and the project directory on the homepage")
+    catalog_links = check_page(Path("projects.html"), home_ids)
+    catalog_only = {"genonaut.html", "seekr.html", "xformtest.html"}
+    if catalog_links != (home_links - {"projects.html"}) | catalog_only or home_links & catalog_only:
+        raise SystemExit("Expected six homepage projects and three more in the directory")
+    for link in sorted(catalog_links):
         check_page(Path(link), home_ids)
-    print("Passed checks for the homepage, project directory and six detail pages.", flush=True)
+    print("Passed checks for the homepage, project directory and nine detail pages.", flush=True)
 
 
 def main():
@@ -86,7 +91,7 @@ def main():
     os.chdir(Path(__file__).resolve().parent)
     test()
     if args.command == "deploy":
-        raise SystemExit("Deployment stopped. No web deployment target configured.")
+        subprocess.run(["gh", "workflow", "run", "deploy.yml", "--ref", "main"], check=True)
     if args.command == "deploy-local":
         with ThreadingHTTPServer(("127.0.0.1", 8000), SimpleHTTPRequestHandler) as server:
             print("Preview at http://127.0.0.1:8000/ (Ctrl-C to stop)", flush=True)
