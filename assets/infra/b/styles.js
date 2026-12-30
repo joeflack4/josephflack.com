@@ -23,11 +23,6 @@ export const css = `
 .infra-b .spot.lead .hint{max-height:20px;padding-top:3px;opacity:1;transform:none}
 .infra-b .spot.quiet .label{opacity:0}
 .infra-b .spot.hot.lead .label{opacity:1}
-.infra-b .spot.zone{border-radius:14px;padding:5px 12px;border:1px solid rgba(96,224,217,.4);background:rgba(12,19,30,.72);height:auto;width:auto}
-.infra-b .spot.zone::before{border-radius:16px;inset:-4px}
-.infra-b .spot.zone .label{position:static;transform:none;font:600 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal)}
-.infra-b .spot.zone .hint{display:none}
-.infra-b .spot.zone.lead .hint{display:block;text-transform:none;font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
 .infra-b .tag{position:absolute;left:0;top:0;padding:3px 10px;border:1px solid rgba(239,245,249,.4);border-radius:20px;background:rgba(12,19,30,.85);font:600 11px/1.3 var(--mono);letter-spacing:.06em;pointer-events:none;transition:opacity .35s}
 .infra-b .foot{position:absolute;left:24px;right:24px;bottom:12px;display:flex;justify-content:center;gap:8px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.45;pointer-events:none;transition:opacity .4s}
 .infra-b.open .foot{opacity:0}

@@ -7,7 +7,7 @@ const icon = path => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${pat
 const ICONS = {close: icon('M4 4l8 8M12 4l-8 8'), back: icon('M10 3L5 8l5 5'), next: icon('M6 3l5 5-5 5')};
 
 // How far a shape goes beyond its radius, so that its name clears it
-const REACH = {mind: 1.4, hourglass: 1.28, planner: 1.12, tesseract: 1.32, laptop: .8, charts: .92, pulse: .92, voxels: .92, pages: 1.25, lanes: .9, neurons: 1.05, blocks: 1.05, gauge: .95};
+const REACH = {mind: 1.4, planner: 1.12, laptop: .8, charts: .92, pulse: .92, voxels: .92, pages: 1.25, neurons: 1.05, gauge: .95};
 
 function make(tag, className, parent) {
   const element = document.createElement(tag);
@@ -48,7 +48,7 @@ export function mount(container, {scene = 'agentic'} = {}) {
     stage.load(id, phone);
     summary.textContent = data().summary;
     order = data().order || Object.keys(data().parts);
-    foot.textContent = (phone && data().phoneNote) || data().note || (phone ? 'Tap a part to look closer. Swipe sideways to turn.' : 'Choose a part to look closer. Drag to look around.');
+    foot.textContent = phone ? 'Tap a part to look closer. Swipe sideways to turn.' : 'Choose a part to look closer. Drag to look around.';
     spots.replaceChildren();
     buttons = [];
     for (const partId of order) {
@@ -56,17 +56,16 @@ export function mount(container, {scene = 'agentic'} = {}) {
       const nodes = Object.entries(data().nodes).filter(([, node]) => node.part === partId);
       const main = part.at || nodes[0]?.[0];
       nodes.sort(([a], [b]) => (b === main) - (a === main));
-      if (!nodes.length) nodes.push([null, {name: part.title, color: 'teal'}]);
       for (const [nodeId, node] of nodes) {
-        const button = make('button', `spot${node.big ? ' big' : ''}${nodeId ? '' : ' zone'}${node.up ? ' above' : ''}`, item);
+        const button = make('button', `spot${node.big ? ' big' : ''}${node.up ? ' above' : ''}`, item);
         button.type = 'button';
         button.dataset.color = node.color || 'teal';
         const label = make('span', 'label', button);
         const name = make('span', 'name', label);
-        name.textContent = nodeId ? node.short || node.name : 'Kubernetes (EKS)';
+        name.textContent = node.short || node.name;
         if (node.tag) make('em', '', label).textContent = node.tag;
         make('span', 'hint', label).textContent = part.hint;
-        const first = nodeId === main || !nodeId;
+        const first = nodeId === main;
         if (first) {
           button.setAttribute('aria-label', `${part.title}. ${part.hint}`);
           button.setAttribute('aria-expanded', 'false');
@@ -212,7 +211,7 @@ export function mount(container, {scene = 'agentic'} = {}) {
   // ---- Frames ----
 
   function layout() {
-    const [w, h] = stage.size, folded = stage.fold[0];
+    const [w, h] = stage.size;
     for (const spot of buttons) {
       const element = spot.button || spot.tag;
       let at, r = 0, alpha = 1;
@@ -227,16 +226,11 @@ export function mount(container, {scene = 'agentic'} = {}) {
         r = spot.node.r * (REACH[spot.node.shape] || 1) * Math.max(.3, node.size);
         if (spot.node.swarm) r *= .9;
         const near = stage.active && stage.litNodes.has(spot.nodeId);
-        const named = folded > .5 ? data().fold[spot.nodeId]?.name || (['browser', 'terraform'].includes(spot.nodeId) ? spot.node.name : '') : spot.node.name;
-        const text = folded > .5 ? named : spot.node.short && !near ? spot.node.short : spot.node.name;
+        const text = spot.node.short && !near ? spot.node.short : spot.node.name;
         if (spot.name.textContent !== text && text) spot.name.textContent = text;
         const quiet = (spot.node.quiet || spot.node.minor) && !(spot.node.minor && picked) && !(near && !spot.node.quiet) && !(stage.main === spot.nodeId);
-        spot.button.classList.toggle('quiet', !!quiet || (folded > .5 && !named));
+        spot.button.classList.toggle('quiet', !!quiet);
         alpha = (stage.active ? near ? 1 : .16 : stage.hovered ? stage.hoverSet.near.has(spot.nodeId) || picked ? 1 : .35 : 1) * node.grown * Math.min(1, node.size * 1.5) * (1 - node.lost * .5);
-      } else {
-        const {label, phoneLabel} = data().cluster;
-        at = phone ? {x: phoneLabel[0], y: phoneLabel[1], z: phoneLabel[2]} : {x: label[0], y: stage.floorY, z: label[1]};
-        alpha = (stage.active && stage.active !== 'cluster' ? 0 : 1) * (1 - folded) * Math.min(1, stage.nodes.data.grown);
       }
       const place = stage.spot(at, r), width = spot.nodeId ? Math.max(phone ? 40 : 34, place.r * 2.1) : 0;
       if (spot.nodeId) {
