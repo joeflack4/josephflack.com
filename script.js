@@ -24,15 +24,6 @@ const projects = [
     extraLinks: [{label: 'Documentation', url: 'https://multipaas.jf4.dev/docs/'}]
   },
   {
-    slug: 'vizpilot', name: 'VizPilot', category: 'Data visualization',
-    summary: 'Explore data through guided visualization',
-    image: 'vizpilot.webp', alt: 'VizPilot assistant beside a sunburst chart of city populations in Africa',
-    introduction: 'Explore a dataset by clicking through chart controls or asking for a change in plain language. Either way, you can step back through every edit.',
-    features: 'Upload a CSV, TSV or JSON file and see which chart types fit its columns and why. The assistant can explain a chart or change its grouping, measure or filters using the same actions as the editor. You can publish a read-only chart while keeping the source dataset private.',
-    implementation: 'The TypeScript app uses React for the editor, D3 and Observable Plot for rendering, and an Express API backed by PostgreSQL. The shared VizKit library defines chart types and actions for both the editor and assistant. Guests can keep their work in their browser, and a dedicated MultiPaaS service runs the hosted assistant.',
-    repo: 'jiggie-labs/vizpilot', action: 'Live app'
-  },
-  {
     slug: 'speechcraft', name: 'SpeechCraft', category: 'Games / AI',
     summary: 'A conversational, creative multiplayer world',
     image: 'speechcraft.jpg', alt: 'A landscape built from blocks in SpeechCraft',
@@ -50,6 +41,15 @@ const projects = [
       {label: 'YouTube Playlist', url: 'https://www.youtube.com/playlist?list=PLaBQxVvU16us'},
       {label: 'YouTube Channel', url: 'https://www.youtube.com/@playspeechcraft'}
     ]
+  },
+  {
+    slug: 'vizpilot', name: 'VizPilot', category: 'Data visualization',
+    summary: 'Explore data through guided visualization',
+    image: 'vizpilot.webp', alt: 'VizPilot assistant beside a sunburst chart of city populations in Africa',
+    introduction: 'Explore a dataset by clicking through chart controls or asking for a change in plain language. Either way, you can step back through every edit.',
+    features: 'Upload a CSV, TSV or JSON file and see which chart types fit its columns and why. The assistant can explain a chart or change its grouping, measure or filters using the same actions as the editor. You can publish a read-only chart while keeping the source dataset private.',
+    implementation: 'The TypeScript app uses React for the editor, D3 and Observable Plot for rendering, and an Express API backed by PostgreSQL. The shared VizKit library defines chart types and actions for both the editor and assistant. Guests can keep their work in their browser, and a dedicated MultiPaaS service runs the hosted assistant.',
+    repo: 'jiggie-labs/vizpilot', action: 'Live app'
   },
   {
     slug: 'carepath', name: 'CarePath', category: 'Health tech',
@@ -70,7 +70,7 @@ const projects = [
     repo: 'joeflack4/genonaut'
   },
   {
-    slug: 'content-desk', name: 'Content Desk', category: 'Publishing', catalogOnly: true,
+    slug: 'content-desk', name: 'Content Desk', category: 'Publishing',
     summary: 'Plan and organize posts across platforms',
     image: 'content-desk.webp', alt: 'Content Desk showing grouped publishing batches with sample posts and priorities',
     introduction: 'A publishing workspace for turning one idea into a coordinated set of articles, social posts and videos, with the drafts and decisions in one place.',
@@ -79,7 +79,7 @@ const projects = [
     repo: 'joeflack4/content-desk', action: 'Live app'
   },
   {
-    slug: 'seekr', name: 'Seekr', category: 'Productivity', catalogOnly: true,
+    slug: 'seekr', name: 'Seekr', category: 'Productivity',
     summary: 'A smarter job search workflow',
     image: 'seekr.png', alt: 'Seekr map of job postings grouped into role families',
     introduction: 'Turn the jobs you are actually considering into a map of related roles, and see which skills those jobs ask for most.',
@@ -88,7 +88,7 @@ const projects = [
     repo: 'joeflack4/job-hunt', restricted: true, action: 'Live app'
   },
   {
-    slug: 'xformtest', name: 'XFormTest', category: 'Testing tools', catalogOnly: true,
+    slug: 'xformtest', name: 'XFormTest', category: 'Testing tools',
     image: 'xformtest.webp', alt: 'XFormTest wordmark with a checkmark inside the X',
     introduction: 'The only test framework I know of for XForms',
     features: 'XFormTest replays scripted answers through an Open Data Kit survey and checks the results you expect. You can write scenarios around branching, calculated answers and other rules, then rerun those scenarios as the form evolves.',
@@ -96,6 +96,8 @@ const projects = [
     repo: 'PMA-2020/xform-test'
   }
 ];
+
+const homepageProjects = ['winnowbox', 'multipaas', 'vizpilot', 'speechcraft', 'carepath', 'genonaut'];
 
 const grid = document.getElementById('grid');
 const page = grid.dataset.page;
@@ -139,8 +141,10 @@ function renderProject(project) {
     </div></article>`;
 }
 
-grid.innerHTML = projects
-  .filter(project => page === 'projects' || (page ? project.slug === page : !project.catalogOnly))
+const shown = page
+  ? projects.filter(project => page === 'projects' || project.slug === page)
+  : homepageProjects.map(slug => projects.find(project => project.slug === slug));
+grid.innerHTML = shown
   .map(renderProject).join('');
 
 // Each image stays visible until its YouTube player is ready, and returns if the player reports an error.
