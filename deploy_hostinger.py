@@ -138,15 +138,15 @@ def main():
         raise SystemExit("Invalid GitHub Actions release ID.")
     files = public_files()
     with FTP_TLS(context=ssl.create_default_context(), timeout=25) as ftp:
-        address = config.get("address", config["host"])
+        host = config["host"]
         try:
-            ftp.connect(address, 21)
-        except TimeoutError:
+            ftp.connect(config.get("address", host), 21)
+        except (TimeoutError, ConnectionError):
             ftp.close()
-            print("Retrying the Hostinger connection after a timeout.", flush=True)
-            ftp.connect(address, 21)
+            print("Retrying FTPS using Hostinger's server hostname.", flush=True)
+            ftp.connect(host, 21)
         # hPanel can list a different endpoint from the server's certificate hostname.
-        ftp.host = config["host"]
+        ftp.host = host
         ftp.login(config["username"], config["password"])
         ftp.prot_p()
         publish(ftp, files, release_id)
