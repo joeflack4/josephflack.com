@@ -1,10 +1,66 @@
-
-const projects=[
-['carepath','HEALTH TECH','CarePath','AI-powered health record experience','<img src="assets/carepath.png" alt="Actual CarePath growth chart interface">'],
-['winnowbox','PRODUCTIVITY','Winnowbox','AI-assisted email organization','<img src="assets/winnowbox.webp" alt="Actual Winnowbox inbox">'],
-['multip','DEVELOPER TOOLS','MultiPaaS','Permission-aware agent infrastructure','<div class="placeholder"><span class="label">CONCEPT PREVIEW</span><span class="caption">AGENT WORKFLOW</span><div class="mock-flow"><b>Agent<small>REQUEST</small></b><span class="connector">→</span><b>Policy<small>CHECK</small></b><span class="connector">→</span><b>Executor<small>ACTION</small></b></div></div>'],
-['speechcraft','GAMES / AI','SpeechCraft','A conversational, creative multiplayer world','<img src="assets/speechcraft.jpg" alt="Actual SpeechCraft multiplayer world">'],
-['vizpilot','DATA VISUALIZATION','VizPilot','Explore data through guided visualization','<div class="placeholder"><span class="label">CONCEPT PREVIEW</span><span class="caption">DATA / VISUAL INSIGHT</span><svg class="mock-chart" viewBox="0 0 330 100" role="img" aria-label="Illustrative abstract line chart"><g stroke="#36586c" stroke-width="1"><path d="M8 15H320 M8 35H320 M8 55H320 M8 75H320 M8 95H320"/></g><path d="M8 72L48 60 89 31 130 54 170 20 205 35 245 13 289 22 320 7" fill="none" stroke="#60e0d9" stroke-width="3"/><g fill="#60e0d9"><circle cx="8" cy="72" r="4"/><circle cx="89" cy="31" r="4"/><circle cx="170" cy="20" r="4"/><circle cx="245" cy="13" r="4"/><circle cx="320" cy="7" r="4"/></g></svg></div>'],
-['seekr','PRODUCTIVITY','Seekr','A smarter job search workflow','<div class="placeholder"><span class="label">CONCEPT PREVIEW</span><span class="caption">JOB SEARCH / PIPELINE</span><div class="pipeline"><div><small>DISCOVER</small><b>12</b><i></i><i></i></div><div><small>APPLIED</small><b>08</b><i></i><i></i></div><div><small>FOLLOW UP</small><b>04</b><i></i><i></i></div></div></div>']
+const projects = [
+  {
+    name: 'Winnowbox', category: 'Productivity', summary: 'AI-assisted email organization',
+    image: 'winnowbox.webp', alt: 'Winnowbox inbox grouped by label',
+    description: 'Winnowbox groups Gmail messages by label. You can review a suggested label before applying it, then run your own Claude skills directly from a message.',
+    repo: 'joeflack4/winnowbox', action: 'Open Winnowbox'
+  },
+  {
+    name: 'MultiPaaS', category: 'Infrastructure', summary: 'Permission-aware agent infrastructure',
+    image: 'multipaas.png', alt: 'MultiPaaS demo dashboard with agent runs, approvals and costs',
+    description: 'MultiPaaS gives each app its own agent service, database and keys. Teams can set spending limits, require human approval for specific actions and trace the steps behind a failed run.',
+    repo: 'joeflack4/MultiPaaS', restricted: true, live: 'multipaas-demo', action: 'View demo (sign-in required)'
+  },
+  {
+    name: 'VizPilot', category: 'Data visualization', summary: 'Explore data through guided visualization',
+    image: 'vizpilot.png', alt: 'VizPilot assistant refining a population chart by continent',
+    description: 'Upload a dataset and VizPilot suggests charts that suit its columns. You can change the grouping or measure yourself, or ask the assistant to make the same edit in plain language.',
+    repo: 'jiggie-labs/vizpilot', action: 'Try VizPilot'
+  },
+  {
+    name: 'SpeechCraft', category: 'Games / AI', summary: 'A conversational, creative multiplayer world',
+    image: 'speechcraft.jpg', alt: 'A landscape built from blocks in SpeechCraft',
+    description: 'SpeechCraft is a multiplayer voxel sandbox. Players can describe what they want to build to an in-game helper, which turns their words into a sequence of actions in the shared world.',
+    repo: 'joeflack4/speech-craft', live: 'speech-craft-wiki', action: 'Visit the player wiki'
+  },
+  {
+    name: 'CarePath', category: 'Health tech', summary: 'AI-powered health record experience',
+    image: 'carepath.png', alt: 'CarePath growth chart inside a health record',
+    description: 'CarePath brings growth charts, lab results and an AI assistant into a patient record. Clinicians can review proposed changes to lab data and inspect what an agent did before approving its work.',
+    repo: 'joeflack4/CarePath', action: 'Explore the demo'
+  },
+  {
+    name: 'Seekr', category: 'Productivity', summary: 'A smarter job search workflow',
+    image: 'seekr.png', alt: 'Seekr map of job postings grouped into role families',
+    description: 'Seekr turns a list of job postings into a map of related roles. Import a spreadsheet or connect a Google Sheet to search postings, compare skill requirements and decide what to learn next.',
+    repo: 'joeflack4/job-hunt', restricted: true, action: 'Open Seekr'
+  }
 ];
-document.getElementById('grid').innerHTML=projects.map(([cls,cat,title,desc,preview])=>'<article class="card '+cls+'"><div class="thumb">'+preview+'</div><div class="cardtext"><span class="category">'+cat+'</span><h3>'+title+'</h3><p>'+desc+'</p></div></article>').join('');
+
+const grid = document.getElementById('grid');
+const page = grid.dataset.page;
+function renderProject(project) {
+  const {name, category, summary, image, alt, description, repo, restricted, live, action} = project;
+  const slug = name.toLowerCase();
+  const preview = `<img src="assets/${image}" alt="${alt}">`;
+  if (!page) {
+    return `<article class="card"><a href="${slug}.html">
+      <div class="thumb">${preview}</div>
+      <div class="cardtext"><span class="category">${category.toUpperCase()}</span>
+      <h3>${name}</h3><p>${summary}</p></div></a></article>`;
+  }
+  const listing = page === 'projects';
+  const heading = listing ? `<h2>${name} →</h2>` : `<h1>${name}</h1>`;
+  const content = `<p class="eyebrow">${category.toUpperCase()}</p>${heading}
+    ${preview}<p class="description">${description}</p>`;
+  return `<article class="detail">
+    ${listing ? `<a class="entry" href="${slug}.html">${content}</a>` : content}
+    <div class="actions">
+      <a class="btn" href="https://jf4.dev/${live || slug}">${action}</a>
+      <a class="btn secondary" href="https://github.com/${repo}">GitHub${restricted ? ' (private)' : ''}</a>
+    </div></article>`;
+}
+
+grid.innerHTML = projects
+  .filter(project => !page || page === 'projects' || project.name.toLowerCase() === page)
+  .map(renderProject).join('');
