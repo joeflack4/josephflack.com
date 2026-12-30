@@ -26,7 +26,7 @@ Checks run `script.js` in Node with stand-ins for the project grid and shared fo
 
 ## Production deploys
 
-The production domain is [josephflack.com](https://josephflack.com/). Pull requests run the site checks. Pushes to `main` and manual deployments run the checks, upload a versioned release to Hostinger over certificate-verified FTPS, and switch the active release after upload. The deployment verifies the public pages and assets over HTTPS and restores the previous routing config if those checks fail.
+The production domain is [josephflack.com](https://josephflack.com/). Pull requests run the site checks. Pushes to `main` and manual deployments run the checks, upload and verify a versioned release over certificate-verified FTPS, and switch the active release after upload. The deployment checks the public pages and assets over HTTPS, allowing Hostinger’s CDN to optimize images, and restores the previous routing config if those checks fail.
 
 GitHub Actions reads the repository secret `HOSTINGER_FTPS`. Store a JSON object with `host` (the TLS certificate hostname), `username`, `password`, and, if hPanel lists a distinct FTP endpoint, `address`. Use a dedicated Hostinger FTP account rooted at the site's `/public_html`.
 

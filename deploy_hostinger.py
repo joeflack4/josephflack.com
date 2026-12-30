@@ -15,7 +15,8 @@ from urllib.request import urlopen
 
 SITE_URL = "https://josephflack.com"
 RELEASES = "portfolio-releases"
-ASSET_EXTENSIONS = {".gif", ".jpg", ".jpeg", ".png", ".svg", ".webp", ".woff2"}
+IMAGE_EXTENSIONS = {".gif", ".jpg", ".jpeg", ".png", ".svg", ".webp"}
+ASSET_EXTENSIONS = IMAGE_EXTENSIONS | {".woff2"}
 
 
 def public_files():
@@ -31,6 +32,7 @@ def routing_config(release, files):
     routes = "|".join(re.escape(path.as_posix()) for path in files)
     return (
         "ErrorDocument 404 default\n"
+        '<IfModule mod_headers.c>\nHeader always set Cache-Control "no-cache"\n</IfModule>\n'
         "RewriteEngine On\n"
         r"RewriteRule ^\.well-known/(?:acme-challenge|pki-validation)/[A-Za-z0-9_.-]+$ - [END]" "\n"
         "RewriteRule ^(?:albums|biography|concerts|gallery|sample-page)/?$ / [R=301,L]\n"
@@ -67,7 +69,12 @@ def verify_release(files, release_id):
     routes[""] = Path("index.html")
     for route, local in routes.items():
         with urlopen(f"{SITE_URL}/{route}?release={release_id}", timeout=8) as response:
-            if response.read() != local.read_bytes():
+            content = response.read()
+            if local.suffix in IMAGE_EXTENSIONS:
+                # Hostinger's CDN can resize and re-encode the published originals.
+                if not content or response.headers.get_content_maintype() != "image":
+                    raise ValueError(f"Live image response is invalid at /{route}")
+            elif content != local.read_bytes():
                 raise ValueError(f"Live content differs at /{route}")
     try:
         with urlopen(f"{SITE_URL}/wp-login.php?release={release_id}", timeout=8):
@@ -87,8 +94,14 @@ def publish(ftp, files, release_id):
             if parent != Path("."):
                 ensure_directory(ftp, f"{release}/{parent.as_posix()}")
     for path in files:
+        remote_path = f"{release}/{path.as_posix()}"
         with path.open("rb") as source:
-            ftp.storbinary(f"STOR {release}/{path.as_posix()}", source)
+            ftp.storbinary(f"STOR {remote_path}", source)
+        with io.BytesIO() as uploaded:
+            ftp.retrbinary(f"RETR {remote_path}", uploaded.write)
+            if uploaded.getvalue() != path.read_bytes():
+                raise ValueError(f"Staged file differs from the repository at {path}")
+    print(f"Verified {len(files)} staged files over FTPS.", flush=True)
 
     main = subprocess.check_output(["git", "ls-remote", "origin", "refs/heads/main"], text=True)
     main_sha, _, _ = main.partition("\t")
@@ -125,7 +138,13 @@ def main():
         raise SystemExit("Invalid GitHub Actions release ID.")
     files = public_files()
     with FTP_TLS(context=ssl.create_default_context(), timeout=25) as ftp:
-        ftp.connect(config.get("address", config["host"]), 21)
+        address = config.get("address", config["host"])
+        try:
+            ftp.connect(address, 21)
+        except TimeoutError:
+            ftp.close()
+            print("Retrying the Hostinger connection after a timeout.", flush=True)
+            ftp.connect(address, 21)
         # hPanel can list a different endpoint from the server's certificate hostname.
         ftp.host = config["host"]
         ftp.login(config["username"], config["password"])
