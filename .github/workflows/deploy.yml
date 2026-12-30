@@ -14,7 +14,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check out the tested revision
+        run: |
+          git -c advice.detachedHead=false clone --depth=1 --no-tags --revision "$GITHUB_REF" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: make test
 
   deploy:
@@ -26,7 +29,10 @@ jobs:
       group: hostinger-production
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check out the tested revision
+        run: |
+          git -c advice.detachedHead=false clone --depth=1 --no-tags --revision "$GITHUB_REF" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: python3 deploy_hostinger.py
         env:
           HOSTINGER_FTPS: ${{ secrets.HOSTINGER_FTPS }}
