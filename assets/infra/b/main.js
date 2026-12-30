@@ -48,7 +48,7 @@ export function mount(container, {scene = 'agentic'} = {}) {
     stage.load(id, phone);
     summary.textContent = data().summary;
     order = data().order || Object.keys(data().parts);
-    foot.textContent = data().note || (phone ? 'Tap a part to look closer. Swipe sideways to turn.' : 'Choose a part to look closer. Drag to look around.');
+    foot.textContent = (phone && data().phoneNote) || data().note || (phone ? 'Tap a part to look closer. Swipe sideways to turn.' : 'Choose a part to look closer. Drag to look around.');
     spots.replaceChildren();
     buttons = [];
     for (const partId of order) {
@@ -247,6 +247,18 @@ export function mount(container, {scene = 'agentic'} = {}) {
       const x = spot.nodeId ? place.x - width / 2 : place.x, y = spot.nodeId ? place.y - width / 2 : place.y;
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${spot.nodeId ? '' : ' translate(-50%,-50%)'}`;
       element.style.opacity = inside ? alpha.toFixed(2) : 0;
+      if (spot.nodeId && inside) {
+        // Keep names inside the frame
+        if (spot.measured !== spot.name.textContent + phone) {
+          spot.measured = spot.name.textContent + phone;
+          spot.half = spot.name.offsetWidth / 2 + 6;
+        }
+        const shift = Math.round(Math.max(spot.half - place.x, Math.min(0, w - spot.half - place.x)));
+        if (spot.shift !== shift) {
+          spot.shift = shift;
+          element.style.setProperty('--shift', `${shift}px`);
+        }
+      }
       element.style.zIndex = Math.round(500 - place.depth * 4);
       element.style.pointerEvents = inside && alpha > .1 && spot.button ? 'auto' : 'none';
     }

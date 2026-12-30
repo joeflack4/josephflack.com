@@ -290,7 +290,8 @@ if (setupSection && globalThis.window) {
     });
     views.forEach(button => button.setAttribute('aria-pressed', button.dataset.view === view));
     byId('setup-panel').setAttribute('aria-labelledby', `tab-${setup.id}`);
-    byId('setup-caption').textContent = message || setup.caption;
+    // The 3D views carry their own note.
+    byId('setup-caption').textContent = message || (view === 'diagram' ? setup.caption : '');
     stage.hidden = view === 'diagram';
     const link = byId('setup-page');
     if (link) link.href = `setups.html?setup=${setup.id}&view=${view}`;
