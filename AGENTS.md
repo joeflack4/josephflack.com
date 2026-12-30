@@ -9,7 +9,7 @@
 ## Portfolio pages and assets
 
 - To add a project, add its record to `script.js` and give it a detail page with the same slug in its filename and grid’s `data-page`. Set `catalogOnly` to omit its card from the homepage. The order of records controls the listing order.
-- Reuse the shared `site-footer` placeholder on new pages. The same social profile data supplies the homepage header icons and the labeled footer on every page.
+- Reuse the shared `site-header` and `site-footer` placeholders on new pages. `script.js` renders both on every page, and the same social profile data supplies the header icons and the labeled footer.
 - Describe the product, its features and its implementation separately. Verify technical claims in the project’s source or docs. Use generic hosting descriptions for simple deployments and distinguish a documented architecture from the live configuration.
 - Use synthetic or public demo data in screenshots. Copy selected visuals into `assets/` and set accurate alt text in the project record. The [README](README.md#editing-the-site) records the source locations for the recent logos and screenshot options.
 - For visible changes, check the homepage, directory and affected detail pages in a browser at desktop and phone widths. Include the directory’s **See more** links and the shared footer. The static tests do not check layout or external destinations.
