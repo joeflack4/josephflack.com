@@ -62,11 +62,12 @@ const projects = [
   },
   {
     slug: 'genonaut', name: 'Genonaut', category: 'AI / Creative Tools',
-    summary: 'Explore and compare generative art',
+    summary: 'Recommender system for generative art',
     image: 'genonaut.webp', alt: 'Genonaut gallery of generated llama images with search, source and tag filters',
     introduction: 'A workspace for exploring generative art across models and prompts, then finding the experiments worth building on.',
-    features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep. A tag-based recommender uses those preferences to suggest new directions.',
-    implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and a separate Python recommender handles suggestions. ComfyUI runs the image-generation workflows.',
+    overview: 'Rate the images you generate, and the recommender system uses those ratings to work out what to generate next.',
+    features: 'Run batches of image generations and compare how different prompts and models work together. Search and filter the gallery, then rate, tag or bookmark the results you want to keep.',
+    implementation: 'The React and TypeScript frontend talks to a Python and FastAPI backend. SQLAlchemy manages PostgreSQL data for the image catalogue and its metadata, and ComfyUI runs the image-generation workflows. The Python recommender engineers features from ratings, favorite tags, likes and bookmarks, and gives recent activity more weight. It can also use CLIP embeddings to find images and prompts similar to the ones you liked.',
     repo: 'joeflack4/genonaut'
   },
   {
