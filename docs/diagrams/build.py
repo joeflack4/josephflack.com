@@ -181,14 +181,16 @@ def apps_wide():
         d.node(x, 358, "lu-bot", "", 36, AMBER, "hex")
         d.node(x + 118, 358, "lu-gauge", "Control center", 26, AMBER, size=13)
         d.text(x, 422, "MultiPaaS node", 14)
-        for mx, color in [(395, VIOLET), (765, VIOLET)]:
-            d.wire((x, 436), (mx, 510), color, "v", dot=3.6 if abs(x - mx) < 200 else 0)
-    d.node(395, 544, "lu-split", "", 34, VIOLET, "circle")
-    d.text(395, 604, "Jev")
-    d.text(395, 623, "decision model", 13, MUTED, weight=400)
-    d.node(765, 544, "lu-sparkles", "", 34, VIOLET, "circle")
-    d.text(765, 604, "LLM")
-    d.text(765, 623, "Hugging Face", 13, MUTED, weight=400)
+        d.wire((x, 436), (395, 510), VIOLET, "v", dot=3.6)
+    # The apps call Jev themselves; in SpeechCraft it is optional.
+    d.wire((740, 230), (756, 511), VIOLET, "h", dot=3.6)
+    d.wire((790, 230), (774, 511), VIOLET, "h", True)
+    d.node(395, 544, "lu-sparkles", "", 34, VIOLET, "circle")
+    d.text(395, 604, "LLM")
+    d.text(395, 623, "Hugging Face", 13, MUTED, weight=400)
+    d.node(765, 544, "lu-split", "", 34, VIOLET, "circle")
+    d.text(765, 604, "Jev")
+    d.text(765, 623, "decision model", 13, MUTED, weight=400)
     d.save("agent-apps")
 
 
@@ -226,9 +228,9 @@ def carepath_wide():
         d.zone(392, y, 468, h, label, color, fill=.03)
     app, agents, hub = 178, 354, 534
     # Way in
-    d.wire((82, app), (134, app), TEAL, "l", dot=2)
+    d.wire((82, app), (134, app), TEAL, "l", True)
     d.wire((158, app - 26), (158, 96), LINE, "l", True)
-    d.wire((184, app), (280, app), TEAL, "l", dot=2)
+    d.wire((184, app), (280, app), TEAL, "l", True)
     d.wire((332, app), (444, app), TEAL, "l", dot=2)
     d.node(56, app, "lu-globe", "Browser", 26, INK, "circle")
     d.node(158, app, "lu-network", "CloudFront", 26)
@@ -266,7 +268,7 @@ def carepath_wide():
     d.node(934, hub, "si-postgresql", "Postgres", color=INK, size=13)
     # Foundation
     d.zone(238, 672, 754, 64, "", MUTED, fill=.06)
-    for x, icon, label in [(272, "si-terraform", "Terraform"), (452, "lu-container", "Image registry"), (664, "lu-key-round", "Secrets"), (832, "lu-activity", "Logs")]:
+    for x, icon, label in [(272, "si-terraform", "Terraform"), (452, "lu-container", "Image registry"), (664, "lu-key-round", "Secrets"), (832, "lu-activity", "Audit log")]:
         d.icon(icon, x, 704, 22, TEAL)
         d.text(x + 20, 709, label, 14, anchor="start")
     d.save("carepath-aws")
@@ -274,9 +276,9 @@ def carepath_wide():
 
 def carepath_phone():
     d = Drawing(380, 1180, "CarePath's scalable AWS setup")
-    d.wire((90, 70), (180, 70), TEAL, "l", dot=2)
+    d.wire((90, 70), (180, 70), TEAL, "l", True)
     d.wire((222, 70), (298, 70), LINE, "l", True)
-    d.wire((200, 116), (190, 178), TEAL, "v", dot=2)
+    d.wire((200, 116), (190, 178), TEAL, "v", True)
     d.node(66, 70, "lu-globe", "Browser", 24, INK, "circle", size=13)
     d.node(200, 70, "lu-network", "CloudFront", 24, size=13)
     d.node(320, 70, "si-amazons3", "Web page", 22, size=13)
@@ -311,7 +313,7 @@ def carepath_phone():
     d.wires.append(f'<path d="M322 544Q364 544 364 590V960Q364 990 340 1010" fill="none" stroke="{AMBER}" stroke-width="1.3" stroke-opacity=".8"/>')
     d.node(322, 1032, "lu-sparkles", "Bedrock LLM", 25, AMBER, "circle", side="left", size=14)
     d.zone(8, 1078, 364, 90, "", MUTED, fill=.06)
-    for x, y, icon, label in [(40, 1104, "si-terraform", "Terraform"), (200, 1104, "lu-container", "Image registry"), (40, 1142, "lu-key-round", "Secrets"), (200, 1142, "lu-activity", "Logs")]:
+    for x, y, icon, label in [(40, 1104, "si-terraform", "Terraform"), (200, 1104, "lu-container", "Image registry"), (40, 1142, "lu-key-round", "Secrets"), (200, 1142, "lu-activity", "Audit log")]:
         d.icon(icon, x, y, 20, TEAL)
         d.text(x + 18, y + 5, label, 13, anchor="start")
     d.save("carepath-aws-phone")

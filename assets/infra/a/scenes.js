@@ -168,7 +168,7 @@ const scale = {
   frames: [{name: 'Kubernetes (EKS)', layers: ['app', 'agent', 'hub'], color: TEAL, pad: .34}],
   layers: [
     {id: 'edge', level: 0, name: 'Public entrance', tag: 'Designed, not deployed', w: 6.6, d: 2.3, phoneSize: [5.8, 2.2], color: INK, ghost: true,
-      text: 'This edge is written in Terraform but has never run, because the AWS account wasn’t cleared to use CloudFront. In the test, the app was opened through a private tunnel instead.'},
+      text: 'This edge is written in Terraform but has never run. In the test, the app was opened through a private tunnel instead.'},
     {id: 'alb', level: 1, w: 1.8, d: 1.8, at: [-6.35, 0], phone: [-3.95, .4], phoneSize: [1.5, 1.7], color: INK, quiet: true},
     {id: 'app', level: 1, name: 'App', w: 9, d: 3.5, phoneSize: [5.8, 4], color: TEAL,
       text: 'Two small services and a database. The patient-facing chat and the record are kept apart, so the chat can only get data by asking the Data API.',
