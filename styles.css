@@ -23,15 +23,151 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 .more,.back{color:var(--teal);font:600 15px var(--mono)}
 .more{display:block;width:fit-content;margin:30px auto 0}
 .more:hover,.back:hover{text-decoration:underline}
-.catalog{max-width:860px;margin:auto;padding:44px 0 64px}
+.catalog{width:min(100%, max(760px, 67vw), 1060px);margin:auto;padding:44px 0 64px}
 .catalog h1,.catalog h2{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 24px}
 .catalog>.eyebrow+h1{margin-bottom:0}
 .detail{padding:44px 0;border-bottom:1px solid var(--edge)}
 .detail:last-child{border:0;padding-bottom:16px}
-.detail img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--edge)}
-.entry:hover h2{color:var(--teal)}
-.description{font-size:clamp(16px,2vw,19px);line-height:1.65;color:var(--muted);margin:22px 0}
+.detail h1,.detail h2,.cardtext h3{color:var(--teal)}
+.entry:hover h2,.entry:focus-visible h2,
+.card>a:hover h3,.card>a:focus-visible h3{color:var(--ink)}
 .detail .actions{display:flex;flex-wrap:wrap;gap:12px}
+
+.canvas[data-layout=sticker] #projects {
+  padding-top: 66px;
+  padding-bottom: 68px;
+}
+
+.site-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.header-social {
+  display: flex;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.header-social a {
+  display: grid;
+  place-items: end center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.header-social svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: currentColor;
+}
+
+.header-social a:hover,
+.header-social a:focus-visible {
+  color: var(--teal);
+}
+
+.project-overview {
+  --overview-gap: clamp(24px, 3.5vw, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, .41fr) minmax(0, .59fr);
+  align-items: center;
+  gap: var(--overview-gap);
+  padding-inline-start: var(--overview-gap);
+}
+
+.project-overview img {
+  display: block;
+  width: 100%;
+  max-height: 564px;
+  object-fit: contain;
+  object-position: right center;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.project-introduction {
+  margin: 0;
+  color: var(--ink);
+  font: italic clamp(21px, 2vw, 27px)/1.4 Georgia, serif;
+}
+
+.project-description {
+  max-width: 78ch;
+  margin: 25px 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.project-description p {
+  margin: 12px 0 0;
+}
+
+.project-description .eyebrow {
+  margin: 0;
+}
+
+.social-footer {
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.social-links {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 740px);
+}
+
+.social-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 14px/1.2 system-ui, sans-serif;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.social-links svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: var(--teal);
+}
+
+.social-links a:hover,
+.social-links a:focus-visible {
+  background: #132f38;
+  border-color: var(--teal);
+}
+
+@media(max-width: 560px) {
+  .header-social {
+    font-size: 9px;
+  }
+
+  .social-links {
+    gap: 5px;
+  }
+
+  .social-links a {
+    flex-direction: column;
+    gap: 6px;
+    min-height: 58px;
+    font-size: 11px;
+  }
+}
+
 @media(max-width:700px){
   .canvas:not(.desktop) .site-nav{height:auto;padding:16px 0;flex-wrap:wrap}
   .canvas:not(.desktop) .nav-links{width:100%;justify-content:space-between;gap:6px}
@@ -39,4 +175,9 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   .canvas:not(.desktop) .nav-links .contact{padding:6px 9px}
   .catalog{padding:28px 0}
   .detail{padding:28px 0}
+  .project-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-inline-start: 0;
+  }
 }
