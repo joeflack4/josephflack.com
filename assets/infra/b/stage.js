@@ -11,7 +11,7 @@ const COLORS = {ink: [.87, .93, .97], teal: [.376, .878, .851], amber: [1, .769,
 const FAINT = [.36, .5, .58];
 const FOV = 32, HALF = Math.tan(FOV * Math.PI / 360);
 // Shapes with many lines close together need less glow each
-const DENSE = {mind: .3, neurons: .4, chip: .7, globe: .6};
+const DENSE = {mind: .3, neurons: .4};
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const toward = (value, goal, rate, dt) => goal + (value - goal) * Math.exp(-rate * dt);
@@ -108,13 +108,11 @@ export class Stage {
     this.active = null;      // the part whose panel is open
     this.step = null;        // the step of a demo that is showing
     this.hovered = null;
-    this.fold = [0, 0];
     this.born = this.time;
     this.orbit.yaw = this.orbit.pitch = this.turn = 0;
     const order = Object.keys(scene.nodes);
     for (const [nodeId, def] of Object.entries(scene.nodes)) this.addNode(nodeId, def, order.indexOf(nodeId));
     for (const [linkId, def] of Object.entries(scene.links)) this.addLink(...linkId.split('>'), def);
-    this.foldLinks = (scene.foldLinks || []).map(([a, b]) => this.findLink(a, b) || this.addLink(a, b, {color: scene.nodes[b].color, onlyFolded: true}));
     this.addGround(scene);
     this.story = scene.story.map(({run, every, wait}) => ({run, every, next: this.time + wait}));
     this.goHome(true);
@@ -126,7 +124,7 @@ export class Stage {
     const tint = COLORS[def.color || 'teal'], material = look(this.shared, tint);
     const node = this.nodes[id] = {
       id, def, tint, material, at: new Vector3(...this.place(def)), home: new Vector3(...this.place(def)), moving: [], bots: [],
-      size: 1, dim: 0, glow: 0, flash: 0, lost: 0, delay: .15 + index * (this.id === 'scale' ? .07 : .1), grown: 0, seed: index * 1.7
+      size: 1, dim: 0, glow: 0, flash: 0, lost: 0, delay: .15 + index * .1, grown: 0, seed: index * 1.7
     };
     const ring = this.scene.ring;
     if (ring?.node === id) {
@@ -167,10 +165,9 @@ export class Stage {
   shapeLink(link) {
     const {from, to, def, lines, points} = link, a = from.at, b = to.at, bend = (this.phone && def.phoneBend) || def.bend || [0, 0, 0];
     const color = def.color && def.color !== 'ink' ? COLORS[def.color].map((c, i) => c * .7 + FAINT[i] * .3) : COLORS.ink.map(c => c * .75);
-    const flat = 1 - this.fold[0] * .8;
     const spot = (t, i) => {
       const u = 1 - t, w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t, p = ['x', 'y', 'z'][i], d = b[p] - a[p];
-      return w0 * a[p] + w1 * (a[p] + d * .33 + bend[i] * 1.2 * flat) + w2 * (b[p] - d * .33 + bend[i] * 1.2 * flat) + w3 * b[p];
+      return w0 * a[p] + w1 * (a[p] + d * .33 + bend[i] * 1.2) + w2 * (b[p] - d * .33 + bend[i] * 1.2) + w3 * b[p];
     };
     link.length = 0;
     lines.used = 0;
@@ -193,7 +190,7 @@ export class Stage {
   }
 
   // What each system stands on: Mission Control's ring, the app disc, or the blueprint floor
-  addGround({ring, disc, floor, cluster}) {
+  addGround({ring, disc}) {
     this.ground = look(this.shared, COLORS.teal);
     this.trash.push(this.ground);
     const lines = new Lines(1400), p = new Vector3(), q = new Vector3();
@@ -222,26 +219,6 @@ export class Stage {
         lines.add(Math.cos(a) * r * 1.22, disc.y, Math.sin(a) * r, Math.cos(a) * (r + long) * 1.22, disc.y, Math.sin(a) * (r + long), FAINT, .5, .8);
       }
     }
-    if (floor && !this.phone) {
-      const y = this.floorY = floor.y, step = 1.6;
-      const fade = (x, z) => Math.exp(-((x - 1) ** 2 / 170 + z * z / 60)) * .3;
-      for (let i = -12; i <= 12; i++) for (let j = -7; j <= 7; j++) {
-        const x = i * step, z = j * step;
-        lines.add(x, y, z, x + step, y, z, FAINT, fade(x + step / 2, z), .8);
-        lines.add(x, y, z, x, y, z + step, FAINT, fade(x, z + step / 2), .8);
-      }
-      const outline = (shape, color, alpha, width, grow, dashed) => shape.forEach(([x, z], i) => {
-        const [u, w] = shape[(i + 1) % shape.length], parts = dashed ? 24 : 1;
-        for (let k = 0; k < parts; k++) {
-          const s = k / parts, e = (k + (dashed ? .5 : 1)) / parts, g = value => value * grow;
-          lines.add(g(x + (u - x) * s) , y + .02, g(z + (w - z) * s), g(x + (u - x) * e), y + .02, g(z + (w - z) * e), color, alpha, width);
-        }
-      });
-      outline(cluster.shape, COLORS.teal, .85, 1.5, 1);
-      outline(cluster.shape, COLORS.teal, .3, 1, .97);
-      outline(cluster.network, COLORS.ink, .38, 1, 1, true);
-    }
-    if (floor && this.phone) for (let i = 0; i < 40; i++) lines.add(-5.6 + i * .28, 9.4, 0, -5.46 + i * .28, 9.4, 0, COLORS.teal, .6, 1);
     lines.commit();
     this.trash.push(lines.geometry);
     this.root.add(lines.mesh(this.ground.line, 1));
@@ -289,7 +266,7 @@ export class Stage {
     this.aim({x, y, z, far: Math.log(far * grow), cx, cy, yaw, pitch, blur}, now);
   }
   spheres(ids, grow = 1) {
-    return ids.map(id => this.nodes[id]).filter(node => node && this.sizeOf(node, this.fold[1]) > 0).map(node => ({at: this.goalOf(node, this.fold[1]), r: node.def.r * grow}));
+    return ids.map(id => this.nodes[id]).filter(node => node).map(node => ({at: node.home, r: node.def.r * grow}));
   }
   baseYaw() { return (this.phone ? this.scene.phoneView : this.scene.view).yaw; }
   goHome(arrive) {
@@ -369,23 +346,11 @@ export class Stage {
     this.step = step;
     this.litLinks = new Set();
     this.litNodes = new Set(demo.frame);
-    if (step.fold != null) {
-      this.setFold(step.fold);
-      Object.values(this.nodes).forEach(node => this.litNodes.add(node.id));
-      Object.values(this.links).forEach(link => this.litLinks.add(link));
-      if (step.fold) this.loops = [['browser', 'data', 'agent', 'bedrock'], ['browser', 'data', 'hub', 'hubdb']].map((run, i) => ({run, next: this.time + 1.8 + i * .8}));
-    }
     this.light(step.run);
     if (step.hold) this.litNodes.add(step.hold);
     this.flyTo(step.frame || demo.frame, false);
     if (step.run.length) for (let i = 0; i < (step.burst || 1); i++) this.send(step.run, 1, .55 + i * .22, i);
   }
-  setFold(goal) { this.fold[1] = this.scene.fold ? goal : 0; }
-  goalOf(node, fold) {
-    const to = fold && this.scene.fold?.[node.id];
-    return to ? new Vector3(...this.place(to)) : node.home;
-  }
-  sizeOf(node, fold) { return fold ? this.scene.fold?.[node.id]?.s ?? 1 : 1; }
 
   // ---- Signals ----
 
@@ -460,19 +425,6 @@ export class Stage {
     this.live.used = 0;
     if (still) for (const node of Object.values(this.nodes)) node.grown = 1;
 
-    if (Math.abs(this.fold[0] - this.fold[1]) > .0005) {
-      this.fold[0] = still ? this.fold[1] : toward(this.fold[0], this.fold[1], 2.6, dt);
-      if (Math.abs(this.fold[0] - this.fold[1]) < .001) this.fold[0] = this.fold[1];
-      const k = this.fold[0];
-      for (const node of Object.values(this.nodes)) {
-        const to = this.scene.fold[node.id];
-        if (!to) continue;
-        node.at.set(...this.place(to)).sub(node.home).multiplyScalar(k).add(node.home);
-        node.at.y += Math.sin(k * Math.PI) * .8;
-        node.size = 1 + (to.s - 1) * k;
-      }
-      for (const link of Object.values(this.links)) this.shapeLink(link);
-    }
     for (const node of Object.values(this.nodes)) this.updateNode(node, t, dt, still);
     for (const link of Object.values(this.links)) this.updateLink(link, dt, still);
     this.updateGround(t, dt, still);
@@ -546,7 +498,7 @@ export class Stage {
   }
 
   updateLink(link, dt, still) {
-    const {material: {uniforms: u}, def, from, to} = link, folded = this.fold[0];
+    const {material: {uniforms: u}, def, from, to} = link;
     let dim = .62, glow = 0;
     if (this.active) {
       const lit = this.litLinks.has(link);
@@ -560,8 +512,7 @@ export class Stage {
     if (this.step?.lose && (from.id === this.step.lose || to.id === this.step.lose)) { dim = .12; glow = 0; }
     link.dim = still ? dim : toward(link.dim, dim, 5, dt);
     link.glow = still ? glow : toward(link.glow, glow, 6, dt);
-    const stays = this.foldLinks.includes(link), kept = def.onlyFolded ? folded : stays ? 1 : 1 - folded;
-    u.uDim.value = link.dim * kept * clamp(Math.min(from.grown, to.grown) * 3, 0, 1);
+    u.uDim.value = link.dim * clamp(Math.min(from.grown, to.grown) * 3, 0, 1);
     u.uGlow.value = link.glow;
     const drawn = still ? 2 : (this.time - this.born - Math.max(from.delay, to.delay) - .25) / .8;
     u.uReveal.value = drawn >= 1 ? 2 : Math.max(0, ease(drawn));
@@ -569,9 +520,9 @@ export class Stage {
   }
 
   updateGround(t, dt, still) {
-    const u = this.ground.uniforms, goal = this.active ? (this.scene.parts[this.active].sweep || this.active === 'cluster' ? 1 : .3) : this.hovered === 'cluster' ? 1.3 : .8;
+    const u = this.ground.uniforms, goal = this.active ? (this.scene.parts[this.active].sweep ? 1 : .3) : .8;
     this.groundDim = still ? goal : toward(this.groundDim ?? 0, goal, 4, dt);
-    u.uDim.value = this.groundDim * ease((this.time - this.born) / 2 + (still ? 1 : 0)) * (1 - this.fold[0] * .75);
+    u.uDim.value = this.groundDim * ease((this.time - this.born) / 2 + (still ? 1 : 0));
     if (!this.scene.ring || still) return;
     // Mission Control's sweep, and a glint on each part that it passes
     const angle = t * .5 % TAU, p = this.scratch, q = this.other ||= new Vector3(), power = this.active && !this.scene.parts[this.active].sweep && this.hovered !== 'watch' ? .15 : 1;
