@@ -32,7 +32,7 @@ const projects = [
     overview: 'Currently live with multiplayer!',
     features: 'Players can speak or type requests to build, edit or undo changes together. Pip uses where the player is standing or pointing to place the work in the world. Sessions can run in creative or survival mode over a local network or on an invite-only server.',
     implementation: 'The TypeScript client uses Three.js and a Web Worker for voxel meshing. A Node.js and Express server maintains the world, validates commands against a catalogue of actions and broadcasts block changes over WebSockets. The Electron desktop app bundles whisper.cpp for local speech transcription, and the server stores worlds as JSON with backups.',
-    repo: 'joeflack4/speech-craft', action: 'Play on Web',
+    repo: 'joeflack4/speech-craft', action: 'Play on Web', inviteCode: 'sxtn-ce84-qwec',
     appLinks: [
       {label: 'Download', url: 'https://jf4.dev/download-speechcraft'},
       {label: 'Wiki', url: 'https://jf4.dev/speech-craft-wiki'}
@@ -104,7 +104,7 @@ const grid = document.getElementById('grid');
 const page = grid ? grid.dataset.page : 'setups';
 function renderProject(project) {
   const {slug, name, category, summary, image, alt, video, introduction, overview, features, implementation,
-    repo, restricted, live, action, appLinks = [], extraLinks = []} = project;
+    repo, restricted, live, action, inviteCode, appLinks = [], extraLinks = []} = project;
   const preview = `<img src="assets/${image}" alt="${alt}">`;
   if (!page) {
     return `<article class="card"><a href="${slug}.html">
@@ -130,7 +130,7 @@ function renderProject(project) {
     </div>`;
   const links = [
     ...(listing ? [{label: 'See more', url: `${slug}.html`, title: `See more about ${name}`}] : []),
-    ...(action ? [{label: action, url: `https://jf4.dev/${live || slug}`}] : []),
+    ...(action ? [{label: action, url: `https://jf4.dev/${live || slug}`, inviteCode}] : []),
     ...appLinks,
     {label: `GitHub${restricted ? ' (private)' : ''}`, url: `https://github.com/${repo}`},
     ...extraLinks
@@ -138,7 +138,7 @@ function renderProject(project) {
   return `<article class="detail">
     ${listing ? `<div class="entry">${content}</div>` : content}
     <div class="actions">
-      ${links.map(({label, url, title}, index) => `<a class="btn${index ? ' secondary' : ''}" href="${url}"${title ? ` aria-label="${title}"` : ''}>${label}</a>`).join('')}
+      ${links.map(({label, url, title, inviteCode}, index) => `<a class="btn${index ? ' secondary' : ''}" href="${url}"${title ? ` aria-label="${title}"` : ''}${inviteCode ? ` data-invite="${inviteCode}" aria-haspopup="dialog"` : ''}>${label}</a>`).join('')}
     </div></article>`;
 }
 
@@ -147,6 +147,46 @@ const shown = page
   : homepageProjects.map(slug => projects.find(project => project.slug === slug));
 if (grid) grid.innerHTML = shown
   .map(renderProject).join('');
+
+// An app with an invite code shows it before opening.
+if (grid && globalThis.window) grid.addEventListener('click', event => {
+  const link = event.target.closest('[data-invite]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  const code = link.dataset.invite;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'invite';
+  dialog.setAttribute('aria-labelledby', 'invite-title');
+  dialog.innerHTML = `<button type="button" class="invite-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="invite-title">Invite Code</h2>
+    <div class="invite-code"><code>${code}</code>
+      <button type="button" class="invite-copy" aria-label="Copy the code" title="Copy the code">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="copy" d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M10 2.5h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/><path class="done" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+    <span class="invite-status" role="status"></span>
+    <p>Enter this to access game.</p>
+    <a class="btn" href="${link.href}" target="_blank" rel="noopener">Play</a>`;
+  dialog.addEventListener('click', async ({target}) => {
+    if (target === dialog || target.closest('.invite-close, .btn')) return dialog.close();
+    const copy = target.closest('.invite-copy');
+    if (!copy) return;
+    const status = dialog.querySelector('.invite-status');
+    try {
+      await navigator.clipboard.writeText(code);
+      copy.classList.add('copied');
+      status.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(dialog.querySelector('code'));
+      status.textContent = 'Press copy on your device';
+    }
+  });
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    link.focus();
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('.btn').focus();
+});
 
 // Each image stays visible until its YouTube player is ready, and returns if the player reports an error.
 const videos = projects.filter(({slug, video}) => video && document.getElementById(`video-${slug}`));
