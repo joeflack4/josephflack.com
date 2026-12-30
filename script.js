@@ -8,7 +8,7 @@ const projects = [
     features: 'Gmail labels become collapsible groups you can work through in batches. Suggested labels stay in a review queue until you approve them. You can reply inline, act on several messages at once, or run a Claude skill such as drafting a follow-up from a thread.',
     implementation: 'A React and TypeScript frontend uses TanStack Query to talk to a Python and FastAPI backend. Each hosted instance runs as a single service, with PostgreSQL and psycopg storing message metadata and preferences. The Gmail API supplies full message bodies on demand, with mailbox access granted through OAuth 2.0 with PKCE.',
     repo: 'joeflack4/winnowbox', action: 'Live app',
-    appLinks: [{label: 'Download preview (self-hosted)', url: 'https://jf4.dev/winnowbox-download'}],
+    appLinks: [{label: 'Download', url: 'https://jf4.dev/winnowbox-download'}],
     extraLinks: [{label: 'YouTube', url: 'https://www.youtube.com/@winnowbox'}]
   },
   {
