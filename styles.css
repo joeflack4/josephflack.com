@@ -57,11 +57,30 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   scroll-margin-top: 12px;
 }
 
-.setups h2 {
-  margin: 0 0 24px;
+.setups.own-page {
+  padding-block: 44px 64px;
+  border-top: 0;
+}
+
+.setup-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 24px;
+}
+
+.setup-heading h1,
+.setup-heading h2 {
+  margin: 0;
   font-size: 36px;
   line-height: 1.1;
   letter-spacing: -.025em;
+}
+
+.setup-heading .more {
+  margin: 0;
 }
 
 .setup-tabs {
@@ -91,19 +110,57 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   color: var(--teal);
 }
 
-.setup {
-  margin: 0;
+.setup-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
-.setup img {
+.setup-views button {
+  padding: 7px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.setup-views button[aria-pressed=true] {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.setup-diagram:not([hidden]) {
+  display: block;
+}
+
+.setup-diagram img {
   display: block;
   width: 100%;
   height: auto;
   margin: auto;
 }
 
-.setup figcaption {
-  margin-top: 14px;
+.setup-stage {
+  position: relative;
+  height: clamp(520px, 74svh, 820px);
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.setup-stage[data-loading=true]::before {
+  content: "Loading 3D view…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.setup-caption {
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 14px;
   text-align: center;
@@ -404,7 +461,8 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
     --section-top: 86px;
   }
 
-  .setups h2 {
+  .setup-heading h1,
+  .setup-heading h2 {
     font-size: 29px;
   }
 
@@ -430,7 +488,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 }
 
 @media(max-width: 900px) {
-  .setup img {
+  .setup-diagram img {
     max-width: 480px;
   }
 }

@@ -101,7 +101,7 @@ const projects = [
 const homepageProjects = ['winnowbox', 'multipaas', 'vizpilot', 'speechcraft', 'carepath', 'genonaut'];
 
 const grid = document.getElementById('grid');
-const page = grid.dataset.page;
+const page = grid ? grid.dataset.page : 'setups';
 function renderProject(project) {
   const {slug, name, category, summary, image, alt, video, introduction, overview, features, implementation,
     repo, restricted, live, action, appLinks = [], extraLinks = []} = project;
@@ -145,7 +145,7 @@ function renderProject(project) {
 const shown = page
   ? projects.filter(project => page === 'projects' || project.slug === page)
   : homepageProjects.map(slug => projects.find(project => project.slug === slug));
-grid.innerHTML = shown
+if (grid) grid.innerHTML = shown
   .map(renderProject).join('');
 
 // Each image stays visible until its YouTube player is ready, and returns if the player reports an error.
@@ -229,24 +229,126 @@ header.innerHTML = `<div class="brand">
     <a href="mailto:joeflack4@gmail.com">Contact</a>
   </nav>`;
 
-const setupTabs = document.getElementById('setup-tabs');
-if (setupTabs) {
-  const tabs = [...setupTabs.children];
-  const select = tab => tabs.forEach(other => {
-    const selected = other === tab;
-    other.setAttribute('aria-selected', selected);
-    other.tabIndex = selected ? 0 : -1;
-    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+const setups = [
+  {
+    id: 'agentic', name: 'My agentic dev setup', image: 'agentic-setup', size: [1160, 600], phoneSize: [380, 800],
+    alt: 'Phone, laptop and desktop connect to a general orchestrator, which directs project orchestrators and their sub-agents. A knowledge base informs them, Mission Control observes them, and an A2A link reaches outside collaborators.',
+    caption: ''
+  },
+  {
+    id: 'apps', name: 'Agent-app infrastructure', image: 'agent-apps', size: [1160, 640], phoneSize: [380, 870],
+    alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use the Jev decision model and an LLM on Hugging Face.',
+    caption: ''
+  },
+  {
+    id: 'scale', name: 'CarePath: scalable infra', image: 'carepath-aws', size: [1160, 760], phoneSize: [380, 1180],
+    alt: 'CarePath on AWS: CloudFront and a load balancer lead to a Kubernetes cluster with the app, Temporal-driven agents that call Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and Postgres. Terraform builds it.',
+    caption: 'Tested on AWS in December 2026, without the public CloudFront entrance. The live demo runs a simpler setup.'
+  }
+];
+// Temporary: Joe is comparing two interactive versions with the diagrams.
+const setupViews = [{id: 'diagram', name: 'Diagram'}, {id: 'a', name: '3D version A'}, {id: 'b', name: '3D version B'}];
+
+const setupSection = document.getElementById('setups');
+if (setupSection) {
+  const ownPage = page === 'setups';
+  const heading = ownPage ? 'h1' : 'h2';
+  setupSection.innerHTML = `<div class="setup-heading"><${heading}>Setups &amp; Infra</${heading}>
+      ${ownPage ? '' : '<a class="more" id="setup-page" href="setups.html">Open on its own page →</a>'}</div>
+    <div class="setup-tabs" id="setup-tabs" role="tablist" aria-label="Setups and infrastructure">
+      ${setups.map(({id, name}, index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="setup-panel" aria-selected="${!index}"${index ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}
+    </div>
+    <div class="setup-views" id="setup-views" role="group" aria-label="View">
+      ${setupViews.map(({id, name}, index) => `<button type="button" data-view="${id}" aria-pressed="${!index}">${name}</button>`).join('')}
+    </div>
+    <div id="setup-panel" role="tabpanel" aria-labelledby="tab-${setups[0].id}">
+      ${setups.map(({id, image, size, phoneSize, alt}, index) => `<picture class="setup-diagram" id="setup-${id}"${index ? ' hidden' : ''}>
+        <source media="(max-width:900px)" srcset="assets/diagrams/${image}-phone.svg" width="${phoneSize[0]}" height="${phoneSize[1]}">
+        <img src="assets/diagrams/${image}.svg" width="${size[0]}" height="${size[1]}" loading="lazy" decoding="async" alt="${alt}"></picture>`).join('')}
+      <div class="setup-stage" id="setup-stage" hidden></div>
+      <p class="setup-caption" id="setup-caption" aria-live="polite"></p>
+    </div>`;
+}
+
+if (setupSection && globalThis.window) {
+  const byId = id => document.getElementById(id);
+  const tabs = [...byId('setup-tabs').children];
+  const views = [...byId('setup-views').children];
+  const stage = byId('setup-stage');
+  const params = new URLSearchParams(location.search);
+  let setup = setups.find(({id}) => id === params.get('setup')) || setups[0];
+  let view = 'diagram';
+  let scene;
+  let request = 0;
+
+  const show = message => {
+    tabs.forEach((tab, index) => {
+      const selected = setups[index] === setup;
+      tab.setAttribute('aria-selected', selected);
+      tab.tabIndex = selected ? 0 : -1;
+      byId(`setup-${setups[index].id}`).hidden = !selected || view !== 'diagram';
+    });
+    views.forEach(button => button.setAttribute('aria-pressed', button.dataset.view === view));
+    byId('setup-panel').setAttribute('aria-labelledby', `tab-${setup.id}`);
+    byId('setup-caption').textContent = message || setup.caption;
+    stage.hidden = view === 'diagram';
+    const link = byId('setup-page');
+    if (link) link.href = `setups.html?setup=${setup.id}&view=${view}`;
+    if (page === 'setups') history.replaceState(null, '', `?setup=${setup.id}&view=${view}`);
+  };
+
+  const chooseSetup = next => {
+    setup = next;
+    show();
+    scene?.setScene(setup.id);
+  };
+
+  // The 3D code is fetched only when a 3D view is chosen, so it never delays the page.
+  const chooseView = async next => {
+    const current = ++request;
+    scene?.destroy();
+    scene = undefined;
+    stage.replaceChildren();
+    view = next;
+    stage.dataset.loading = view !== 'diagram';
+    show();
+    if (view === 'diagram') return;
+    try {
+      const {mount} = await import(`./assets/infra/${view}/main.js`);
+      if (current !== request) return;
+      const mounted = await mount(stage, {scene: setup.id});
+      if (current !== request) return mounted.destroy();
+      scene = mounted;
+      scene.setScene(setup.id);
+      stage.dataset.loading = false;
+    } catch (error) {
+      if (current !== request) return;
+      console.error(error);
+      stage.replaceChildren();
+      view = 'diagram';
+      show("The 3D view couldn't start in this browser, so here is the diagram.");
+    }
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => chooseSetup(setups[index]));
+    tab.addEventListener('keydown', event => {
+      const step = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+      if (!step) return;
+      const next = (index + step + tabs.length) % tabs.length;
+      chooseSetup(setups[next]);
+      tabs[next].focus();
+    });
   });
-  setupTabs.addEventListener('click', event => {
-    const tab = event.target.closest('[role=tab]');
-    if (tab) select(tab);
-  });
-  setupTabs.addEventListener('keydown', event => {
-    const step = {ArrowRight: 1, ArrowLeft: -1}[event.key];
-    if (!step) return;
-    const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length];
-    select(next);
-    next.focus();
-  });
+  views.forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.view !== view) chooseView(button.dataset.view);
+  }));
+
+  show();
+  const asked = params.get('view');
+  if (asked !== 'diagram' && setupViews.some(({id}) => id === asked)) {
+    const start = () => chooseView(asked);
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, {once: true});
+  }
 }

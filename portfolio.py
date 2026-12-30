@@ -37,24 +37,27 @@ class Page(HTMLParser):
 def check_page(file, home_ids):
     page = Page()
     page.feed(file.read_text(encoding="utf-8"))
-    if not {"grid", "site-header", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
-        raise SystemExit("Missing project grid, shared header or footer, stylesheet or script reference")
+    content = "setups" if file.stem == "setups" else "grid"
+    if not {content, "site-header", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
+        raise SystemExit("Missing page content, shared header or footer, stylesheet or script reference")
 
     # Capture the generated markup without installing a browser or DOM package.
     rendered = subprocess.check_output(["node", "-e", """
         const nodes = {
-            grid: {dataset: {page: process.argv[1]}},
             'site-header': {},
             'site-footer': {},
         };
+        const [slug, ids] = process.argv.slice(1);
+        if (ids.includes('grid')) nodes.grid = {dataset: {page: slug}};
+        if (ids.includes('setups')) nodes.setups = {};
         global.document = {getElementById: id => nodes[id] ?? null};
         require('./script.js');
         process.stdout.write(Object.values(nodes).map(node => node.innerHTML).join(''));
-    """, page.slug], text=True)
+    """, page.slug, " ".join(sorted(page.ids & {"grid", "setups"}))], text=True)
     page.feed(rendered)
     page.close()
-    expected = {"index": 6, "projects": 9}.get(file.stem, 1)
-    if page.cards != expected or page.slug != ("" if file.stem == "index" else file.stem):
+    expected = {"index": 6, "projects": 9, "setups": 0}.get(file.stem, 1)
+    if page.cards != expected or page.slug != ("" if file.stem in ("index", "setups") else file.stem):
         raise SystemExit(f"{file}: wrong project count or page identifier")
     if file.stem == "index":
         home_ids.update(page.ids)
@@ -72,16 +75,17 @@ def check_page(file, home_ids):
 
 def test():
     home_ids = set()
-    home_links = check_page(Path("index.html"), home_ids)
+    home_links = check_page(Path("index.html"), home_ids) - {"setups.html"}
     if not {"projects.html", "genonaut.html"} <= home_links or "seekr.html" in home_links:
         raise SystemExit("Expected Genonaut and the project directory on the homepage")
     catalog_links = check_page(Path("projects.html"), home_ids) - {"projects.html"}
     catalog_only = {"content-desk.html", "seekr.html", "xformtest.html"}
     if catalog_links != (home_links - {"projects.html"}) | catalog_only or home_links & catalog_only:
         raise SystemExit("Expected six homepage projects and three more in the directory")
+    check_page(Path("setups.html"), home_ids)
     for link in sorted(catalog_links):
         check_page(Path(link), home_ids)
-    print("Passed checks for the homepage, project directory and nine detail pages.", flush=True)
+    print("Passed checks for the homepage, project directory, setups page and nine detail pages.", flush=True)
 
 
 def main():
