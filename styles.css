@@ -37,9 +37,8 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   padding-bottom: 68px;
 }
 
-/* The bio is about 680px tall, so this leaves 20% more space around it than centering it in one screen. */
 .canvas[data-layout=sticker] #about {
-  min-height: calc(120svh - 136px);
+  min-height: 120svh;
   padding-block: 77px 96px;
 }
 
@@ -324,7 +323,7 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
   }
 
   .canvas[data-layout=sticker] #about {
-    padding-block: 54px;
+    padding-block: 86px;
   }
 
   .catalog:has(.github-more) {
