@@ -14,7 +14,7 @@ export const css = `
 .infra-b .spot{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;color:inherit;font:600 13px/1.2 inherit;font-family:inherit;border-radius:50%;cursor:pointer;opacity:0;transition:opacity .35s;outline:none;-webkit-tap-highlight-color:transparent}
 .infra-b .spot::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--tint);opacity:0;transform:scale(1.25);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .infra-b .spot:focus-visible::before{opacity:1;transform:none;border-width:2px;box-shadow:0 0 0 4px #0c131e,0 0 22px var(--tint)}
-.infra-b .label{position:absolute;left:50%;top:100%;transform:translate(-50%,-2px);display:block;white-space:nowrap;text-align:center;font-size:13px;font-weight:600;letter-spacing:.005em;color:var(--ink);text-shadow:0 0 4px #0c131e,0 0 8px #0c131e,0 0 14px #0c131e,0 1px 2px #0c131e;transition:color .2s,opacity .3s}
+.infra-b .label{position:absolute;left:calc(50% + var(--shift,0px));top:100%;transform:translate(-50%,-2px);display:block;white-space:nowrap;text-align:center;font-size:13px;font-weight:600;letter-spacing:.005em;color:var(--ink);text-shadow:0 0 4px #0c131e,0 0 8px #0c131e,0 0 14px #0c131e,0 1px 2px #0c131e;transition:color .2s,opacity .3s}
 .infra-b .spot.above .label{top:auto;bottom:100%;transform:translate(-50%,2px)}
 .infra-b .spot.big .label{font-size:16px;font-weight:700}
 .infra-b .label em{display:block;margin-top:2px;font:400 11px/1.2 var(--mono);color:var(--muted);letter-spacing:.02em}

@@ -145,9 +145,12 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
 
 .setup-stage {
   position: relative;
-  height: clamp(520px, 74svh, 820px);
   overflow: hidden;
   border-radius: 14px;
+}
+
+.setup-stage[data-loading=true] {
+  min-height: 520px;
 }
 
 .setup-stage[data-loading=true]::before {

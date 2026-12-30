@@ -198,6 +198,7 @@ const scale = {
   view: {yaw: -.34, pitch: .3}, phoneView: {yaw: -.3, pitch: .3},
   haze: [['data', TEAL, .09, .5], ['temporal', AMBER, .075, .5], ['kafka', VIOLET, .09, .5]],
   note: 'Ran on AWS as a test on 27 December 2026, then taken down. The live demo runs a simpler setup on Google Cloud Run.',
+  phoneNote: 'A 1.5-hour AWS test. The live demo runs on Cloud Run.',
   summary: 'CarePath’s scalable AWS setup, a demo with synthetic data. A load balancer reaches the Chat API and the Data API on Kubernetes. The Data API reads MongoDB and is the only way to the agents (Agent API, Temporal and a worker that calls Amazon Bedrock) and to the data hub (Hub API, Kafka, Airflow and dbt). Two separate Postgres databases sit behind them. The CloudFront entrance was designed but never ran.',
   floor: {y: -6.6, phoneY: -13.5},
   nodes: {
