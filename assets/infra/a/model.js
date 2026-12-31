@@ -185,9 +185,8 @@ export class Plate {
     let geometry, outline;
     if (def.disc) {
       const shape = new Shape(); shape.absarc(0, 0, def.disc, 0, Math.PI * 2);
-      if (def.hole) { const hole = new Shape(); hole.absarc(0, 0, def.hole, 0, Math.PI * 2, true); shape.holes.push(hole); }
       geometry = extrude(shape, t, 72);
-      outline = [...ringPoints(def.disc, t), ...ringPoints(def.disc, 0), ...(def.hole ? [...ringPoints(def.hole, t), ...ringPoints(def.hole, 0)] : [])];
+      outline = [...ringPoints(def.disc, t), ...ringPoints(def.disc, 0)];
     } else {
       geometry = extrude(roundedRect(w, d, Math.min(.42, w * .16)), t, 8);
       outline = [...new EdgesGeometry(geometry, 30).attributes.position.array];
@@ -385,10 +384,12 @@ const kinds = {
     k.rod(.4, .4, .72, 0, .02, 0, 32, {edges: 0, core: true}).icon(d.icon, .56, 0, .752, 0).halo(1.9, 0, .4, 0, .16);
     return [.76, .54];
   },
-  phone(k) {
+  phone(k, d) {
     k.sub(0, .06, 0, p => p.sheet(.6, 1.16, .07, 0, 0, 0, .1).screen(7, .52, 1.06, 0, .58, .006), g => { g.rotation.x = -.16; g.rotation.y = .22; });
     k.block(.5, .06, .34, 0, 0, 0, .1);
-    return [1.2, .36];
+    d.marks.forEach((icon, i) => k.sub(i ? .74 : -.7, .5, .12, c => c.rod(.24, .24, .07, 0, -.035, 0, 40, {rot: [PI / 2, 0, 0]}).icon(icon, .3, 0, 0, .05, [0, 0, 0]),
+      (g, t) => { g.position.y = .42 + sin(t * 1.2 + i * 2) * .05; g.rotation.y = .2; }));
+    return [1.2, .5];
   },
   laptop(k) {
     k.block(1.36, .06, .9, 0, 0, .1, .09).block(1.1, .008, .42, 0, .06, -.02, .04);
@@ -402,7 +403,7 @@ const kinds = {
     return [1.18, .75];
   },
   core(k) {
-    k.rod(.55, .72, .16, 0, 0, 0, 48).halo(4.4, 0, 1.05, 0, .6).beam(.2, 5.2, 0, 0, 0);
+    k.rod(.55, .72, .16, 0, 0, 0, 48).halo(4.2, 0, 1.05, 0, .55).beam(.2, 2.6, 0, 0, 0);
     k.sub(0, 1.05, 0, c => c.put(new IcosahedronGeometry(.36, 0), 0, 0, 0, {core: true, edges: 0}), (g, t) => { g.rotation.set(t * .5, t * .7, 0); g.position.y = 1.05 + sin(t * 1.1) * .04; });
     k.sub(0, 1.05, 0, c => c.put(new IcosahedronGeometry(.62, 0), 0, 0, 0, {solid: false}), (g, t) => { g.rotation.set(-t * .22, t * .3, 0); g.position.y = 1.05 + sin(t * 1.1) * .04; });
     for (const [r, a, s] of [[.82, 1.2, .42], [.94, .5, -.3]]) k.sub(0, 1.05, 0, c => { c.ring(r, 0); c.put(new SphereGeometry(.05, 12, 8), r, 0, 0, {core: true, edges: 0}); }, (g, t) => { g.rotation.set(a, 0, t * .1); g.rotateY(t * s); });
@@ -420,23 +421,84 @@ const kinds = {
     k.halo(1.1, 0, .42, 0, .22);
     return [.8, .3];
   },
-  fence(k) {
-    const n = 40, r = 3.98;
-    for (let i = 0; i < n; i++) { const a = i / n * PI * 2; k.block(.05, .2, .05, cos(a) * r, 0, sin(a) * r, .015, {rot: [0, -a, 0], edges: 0}); }
-    k.ring(r, .2, 'y', 120);
-    k.sub(0, .12, 0, c => { for (const a of [0, PI * 2 / 3, PI * 4 / 3]) c.put(new SphereGeometry(.06, 12, 8), cos(a) * r, 0, sin(a) * r, {core: true, edges: 0}); }, (g, t) => { g.rotation.y = t * .25; });
-    return [.35, .3];
-  },
   library(k) {
     k.block(1.05, .07, .62, 0, 0, 0, .08);
     [.78, .9, .7, .95, .82, .74].forEach((h, i) => k.block(.1, h, .46, -.4 + i * .145, .08, 0, .02, {rot: [0, 0, i === 5 ? -.17 : 0]}));
     k.halo(2, 0, .5, 0, .2);
     return [1.06, .56];
   },
-  cards(k) {
-    for (let i = 0; i < 4; i++) k.sub(0, 0, 0, c => c.sheet(.42, .52, .03, 0, 0, 0, .05).screen(2, .34, .42, 0, .26, .006), (g, t) => { g.position.set(-.05 + i * .07, .1 + i * .07 + sin(t * 1.2 + i) * .015, .2 - i * .15); g.rotation.x = -.15; });
-    k.block(.56, .05, .66, 0, 0, 0, .08);
-    return [.86, .34];
+  cards(k, d) {
+    for (let i = 0; i < 4; i++) k.sub(0, 0, 0, c => { c.sheet(.52, .62, .03, 0, 0, 0, .05); if (i) c.screen(2, .42, .5, 0, .31, .006); else c.icon(d.icon, .36, 0, .31, .008, [0, 0, 0]); }, (g, t) => { g.position.set(-.1 + i * .09, .1 + i * .08 + sin(t * 1.2 + i) * .015, .2 - i * .15); g.rotation.x = -.15; });
+    k.block(.76, .05, .72, 0, 0, 0, .08);
+    return [.98, .42];
+  },
+  socket(k, d) {
+    // A hub with four services plugged in
+    k.block(.62, .34, .62, 0, 0, 0, .1).icon(d.icon, .42, 0, .352, 0).halo(1.8, 0, .4, 0, .2);
+    [[-.5, -.42], [.5, -.42], [-.5, .42], [.5, .42]].forEach(([x, z], i) => {
+      k.edge.push(x * .6, .16, z * .6, x, .16, z);
+      k.sub(x, .16, z, c => c.block(.22, .22, .22, 0, -.11, 0, .04, {core: i === 1}), (g, t) => { const p = Math.max(0, sin(t * .8 + i * 1.6)); g.position.x = x * (1 + p * .14); g.position.z = z * (1 + p * .14); });
+    });
+    return [.62, .56];
+  },
+  lens(k) {
+    // A magnifier that passes over tiles of text
+    k.block(1.1, .06, .8, 0, 0, 0, .1);
+    for (let i = 0; i < 6; i++) k.block(.24, .05, .24, -.34 + (i % 3) * .34, .06, -.18 + Math.floor(i / 3) * .36, .04, {core: i === 4});
+    k.sub(0, .62, 0, c => {
+      const s = new Shape(); s.absarc(0, 0, .34, 0, PI * 2); const hole = new Shape(); hole.absarc(0, 0, .27, 0, PI * 2, true); s.holes.push(hole);
+      c.put(new ExtrudeGeometry(s, {depth: .07, bevelEnabled: false, curveSegments: 28})).rod(.04, .05, .36, .36, -.54, .035, 14, {rot: [0, 0, PI / 4]}).halo(1, 0, 0, 0, .35);
+    }, (g, t) => { g.position.set(sin(t * .7) * .2, .62 + cos(t * .9) * .03, .04); });
+    return [1.02, .5];
+  },
+  clock(k, d) {
+    k.block(.8, .08, .5, 0, 0, 0, .12).halo(1.9, 0, .68, 0, .16);
+    k.rod(.56, .56, .14, 0, .6, 0, 56, {rot: [PI / 2, 0, 0]});
+    k.sub(0, .67, .075, c => { c.ring(.46, 0, 'z'); for (let i = 0; i < 12; i++) { const a = i * PI / 6; c.edge.push(cos(a) * .4, sin(a) * .4, 0, cos(a) * .45, sin(a) * .45, 0); } c.put(new SphereGeometry(.04, 12, 8), 0, 0, 0, {core: true, edges: 0}); });
+    for (const [length, speed, w] of [[.36, .9, .03], [.24, .075, .045]]) k.sub(0, .67, .09, c => c.put(new BoxGeometry(w, length, .02).translate(0, length / 2, 0), 0, 0, 0, {core: true, edges: 0}), (g, t) => { g.rotation.z = .8 - t * speed; });
+    k.icon(d.icon, .3, 0, .09, .15);
+    return [1.26, .56];
+  },
+  cloud(k) {
+    const s = new Shape(); s.moveTo(-.62, 0); s.lineTo(.6, 0); s.absarc(.6, .27, .27, -PI / 2, PI * .42); s.absarc(.2, .6, .36, -PI * .02, PI * .86); s.absarc(-.3, .46, .24, PI * .42, PI * .98); s.absarc(-.62, .24, .24, PI * .62, PI * 1.5);
+    k.block(1.1, .06, .5, 0, 0, 0, .12).halo(2.4, 0, .6, 0, .16);
+    k.sub(0, .2, -.1, c => c.put(new ExtrudeGeometry(s, {depth: .24, bevelEnabled: false, curveSegments: 14}), 0, 0, 0, {edges: 40}).screen(1, .8, .2, 0, .24, .246), (g, t) => { g.position.y = .2 + sin(t * 1.1) * .03; });
+    return [1.25, .72];
+  },
+  kanban(k) {
+    // Three columns. One card moves along them
+    k.block(2.3, .1, .8, 0, 0, 0, .12).halo(2.6, 0, .5, .1, .13);
+    k.sub(0, .12, -.05, c => {
+      c.sheet(2.1, 1.02, .05, 0, 0, 0, .06);
+      for (let i = 0; i < 3; i++) {
+        const x = -.66 + i * .66;
+        c.sheet(.58, .86, .012, x, .08, .014, .04, {solid: false}).block(.3, .035, .02, x - .1, .85, .02, 0, {core: true, edges: 0});
+        for (let j = 0; j < [3, 1, 2][i]; j++) c.block(.46, .13, .035, x, .63 - j * .19, .025, 0);
+      }
+      c.sub(0, 0, .04, m => m.block(.46, .13, .05, 0, 0, 0, 0, {core: true}), (g, t) => { const p = t * .22 % 2, q = Math.min(1, Math.max(0, (p % 1 - .55) / .3)), e = q * q * (3 - 2 * q); g.position.set(-.66 + (Math.floor(p) + e) * .66, (p < 1 ? .06 + e * .38 : .44 - e * .19) + .0, .05 + sin(e * PI) * .12); });
+    }, g => { g.rotation.x = -.1; });
+    return [1.12, .95];
+  },
+  pipeline(k, d) {
+    // Three stages, with a build running through
+    k.block(1.9, .14, .95, 0, 0, 0, .16).sub(0, .14, -.3, c => c.sheet(.78, .78, .06, 0, 0, 0, .1).icon(d.icon, .56, 0, .39, .008, [0, 0, 0]));
+    k.edge.push(-.6, .2, .22, .6, .2, .22);
+    for (let i = 0; i < 3; i++) k.rod(.16, .16, .1, -.62 + i * .62, .14, .22, 32);
+    k.sub(0, .3, .22, c => c.put(new SphereGeometry(.09, 16, 12), 0, 0, 0, {core: true, edges: 0}).halo(.9, 0, 0, 0, .8), (g, t) => { const p = t * .45 % 3, q = Math.min(1, (p % 1) / .45), e = q * q * (3 - 2 * q); g.position.x = -.62 + Math.min(2, Math.floor(p) - 1 + e) * .62; g.scale.setScalar(p < 1 ? Math.max(.001, e) : 1); if (p < 1) g.position.x = -.62; });
+    k.halo(2.2, 0, .5, 0, .16);
+    return [1, .85];
+  },
+  rack(k) {
+    // CarePath's own scene, in miniature
+    for (const [i, color] of ['#60e0d9', '#ffc46b', '#b9a2ff'].entries()) k.tint(color, c => {
+      const y = .92 - i * .42;
+      c.block(1.3, .04, .7, 0, y, 0, .1);
+      for (let j = 0; j < 3; j++) c.block(.2, .16, .2, -.4 + j * .4, y + .04, 0, .03, {core: j === i});
+    });
+    for (const x of [-.75, .75]) for (const z of [-.45, .45]) k.edge.push(x, 0, z, x, 1.3, z);
+    for (const y of [0, 1.3]) for (const s of [-1, 1]) k.edge.push(-.75, y, s * .45, .75, y, s * .45, s * .75, y, -.45, s * .75, y, .45);
+    k.halo(2.2, 0, .6, 0, .12);
+    return [1.34, .8];
   },
   people(k) {
     for (const [x, z, s] of [[-.46, -.12, .82], [.46, -.12, .82], [0, .2, 1]]) k.rod(.12 * s, .27 * s, .5 * s, x, 0, z, 32).put(new SphereGeometry(.16 * s, 24, 16), x, .7 * s, z, {edges: 0, core: true});
@@ -577,9 +639,9 @@ const kinds = {
     k.sub(0, .32, .432, c => c.ring(.2, 0, 'z').ring(.13, 0, 'z').put(new SphereGeometry(.05, 12, 8), 0, 0, 0, {core: true, edges: 0}));
     return [.66, .55];
   },
-  logs(k) {
+  sheets(k, d) {
     k.block(1.05, .08, .7, 0, 0, 0, .12);
-    for (let i = 0; i < 3; i++) k.sub(0, 0, 0, c => c.sheet(.8, .72, .03, 0, 0, 0, .05).screen(2, .7, .62, 0, .36, .006), g => { g.position.set(-.1 + i * .1, .1, .2 - i * .19); g.rotation.x = -.12; });
+    for (let i = 0; i < 3; i++) k.sub(0, 0, 0, c => { c.sheet(.8, .72, .03, 0, 0, 0, .05); if (d.icon && !i) c.icon(d.icon, .48, 0, .36, .008, [0, 0, 0]); else c.screen(2, .7, .62, 0, .36, .006); }, g => { g.position.set(-.1 + i * .1, .1, .2 - i * .19); g.rotation.x = -.12; });
     return [.86, .52];
   },
 };
@@ -589,18 +651,29 @@ export function buildPart(sh, def, redraw) {
   const u = partUniforms(sh, def.color);
   u.uGhost.value = def.ghost ? 1 : 0; u.uShuffle = {value: 0};
   const state = {held: false, off: false}, ticks = [];
-  const edge = lineMaterial(sh, new Color(def.color).lerp(new Color('#ffffff'), .62), {width: 1.05, alpha: .85, dash: def.ghost ? .13 : 0});
-  const ctx = {body: bodyMaterial(u, !!def.ghost), core: coreMaterial(u), edge, ticks, state, redraw};
   const spots = Array.isArray(def.at[0]) ? def.at : [def.at];
   let height = 1, radius = .5;
+  // The copies share everything but their heat, so that one of them can light up alone
   const copies = spots.map((at, i) => {
-    const kit = new Kit(u, ctx);
+    const own = {...u, uHot: {value: 0}, uDim: {value: 0}};
+    const edge = lineMaterial(sh, new Color(def.color).lerp(new Color('#ffffff'), .62), {width: 1.05, alpha: .85, dash: def.ghost ? .13 : 0});
+    const kit = new Kit(own, {body: bodyMaterial(own, !!def.ghost), core: coreMaterial(own), edge, ticks, state, redraw});
     [height, radius] = kinds[def.kind](kit, def, i);
     kit.finish();
-    return kit.group;
+    return {group: kit.group, u: own, edge: edge.uniforms, hot: 0, dim: 0};
   });
-  return {u, edge, copies, height, radius, ticks, state};
+  return {u, copies, height, radius, ticks, state};
 }
+
+/** The glass wall of a round frame: one unit wide and high, bright only where it curves away. */
+export const glassJar = (sh, color) => {
+  const mesh = new Mesh(new CylinderGeometry(1, 1, 1, 72, 1, true).translate(0, .5, 0), new ShaderMaterial({
+    uniforms: {...sh, uColor: {value: new Color(color)}, uAlpha: {value: 0}}, transparent: true, depthWrite: false, side: DoubleSide, ...ADD, vertexShader: LIT_VERT,
+    fragmentShader: `uniform vec3 uColor;uniform float uAlpha;varying vec3 vN,vP;varying vec2 vUv;
+void main(){vec3 V=cameraPosition-vP;V.y=0.;float f=pow(1.-abs(dot(normalize(vN),normalize(V))),3.);gl_FragColor=vec4(uColor,(f*.2+.012)*uAlpha*(.55+.45*vUv.y));}`}));
+  mesh.renderOrder = 2; mesh.frustumCulled = false;
+  return mesh;
+};
 
 /** Slow dust and a dotted floor, for depth. */
 export function atmosphere(sh) {
