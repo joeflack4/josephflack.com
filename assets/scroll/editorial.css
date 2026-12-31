@@ -396,7 +396,13 @@
     padding: 13svh max(var(--pad), 50vw - 630px) 14svh;
     border: 0;
     background: var(--panel);
+    transition: background-color .4s;
     scroll-margin: 0;
+  }
+
+  /* 3D version 2 fades into the page's own colour at its edges */
+  .setups:has([data-render=b][aria-pressed=true]) {
+    background: var(--bg);
   }
 
   .setups > h2 {
