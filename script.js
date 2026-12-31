@@ -105,7 +105,7 @@ const page = grid ? grid.dataset.page : 'setups';
 function renderProject(project) {
   const {slug, name, category, summary, image, alt, video, introduction, overview, features, implementation,
     repo, restricted, live, action, inviteCode, appLinks = [], extraLinks = []} = project;
-  const preview = `<img src="assets/${image}" alt="${alt}">`;
+  const preview = `<img${page ? '' : ' loading="lazy"'} src="assets/${image}" alt="${alt}">`;
   if (!page) {
     return `<article class="card"><a href="${slug}.html">
       <div class="thumb">${preview}</div>
@@ -295,7 +295,7 @@ const setupSection = document.getElementById('setups');
 const ownPage = page === 'setups';
 if (setupSection) {
   const heading = ownPage ? 'h1' : 'h2';
-  setupSection.innerHTML = `<${heading}>Personal infrastructure</${heading}>
+  setupSection.innerHTML = `<${heading}><span>Personal</span> <span>infrastructure</span></${heading}>
     <div class="setup-controls">
       <div class="setup-tabs" id="setup-tabs" role="tablist" aria-label="Personal infrastructure">
         ${setups.map(({id, name}, index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="setup-panel" aria-selected="${!index}"${index ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}

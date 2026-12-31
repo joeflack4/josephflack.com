@@ -1,0 +1,986 @@
+/*
+  Editorial layout, and the motion that scrolling drives.
+
+  The first half is the layout, which stands on its own: it's what visitors who ask for reduced motion see.
+  The second half applies only under html.motion, which a line in each page's <head> sets.
+  Animations follow native CSS scroll timelines. motion.js plays the same ones in browsers without them.
+*/
+
+/* Archivo ExtraBold with its width axis, from narrow (62%) to wide (125%). See archivo-LICENSE.txt. */
+@font-face {
+  font-family: Archivo;
+  src: url(archivo-800-width.woff2) format("woff2");
+  font-weight: 800;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Arial, sized to match Archivo at each width, so the page barely moves when the font arrives */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
+  font-weight: 800;
+  font-stretch: 62% 90%;
+  size-adjust: 71%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
+  font-weight: 800;
+  font-stretch: 91% 106%;
+  size-adjust: 104%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
+  font-weight: 800;
+  font-stretch: 107% 125%;
+  size-adjust: 128%;
+}
+
+@property --r0 { syntax: "<length-percentage>"; inherits: false; initial-value: 0% }
+@property --r1 { syntax: "<length-percentage>"; inherits: false; initial-value: 100% }
+@property --owns { syntax: "*"; inherits: false }
+
+:root {
+  --display: Archivo, "Archivo Fallback", ui-sans-serif, system-ui, sans-serif;
+  --pad: clamp(19px, 4.6vw, 88px);
+  --deep: #082026;
+  --head: 82px;
+}
+
+.outer,
+.canvas {
+  overflow: clip;
+}
+
+.catalog :is(h1, h2),
+.setups :is(h1, h2),
+[data-layout=editorial] :is(h1, h2, h3, .banner-link) {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+/* ---------- Home ---------- */
+
+.canvas[data-layout=editorial] {
+  .shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .site-nav {
+    margin-inline: var(--pad);
+    border: 0;
+  }
+
+  .footer {
+    padding-inline: var(--pad);
+    border: 0;
+  }
+
+  :is(.line, .section-title span, .setups h2 span, .banner-link span) {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  /* Hero */
+  .hero {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .hero::after {
+    content: none;
+  }
+
+  .hero-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    min-height: calc(100svh - var(--head));
+    padding: clamp(12px, 3svh, 36px) var(--pad) clamp(24px, 5svh, 52px);
+  }
+
+  .hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: min(13.7vw, 24svh);
+    font-stretch: 125%;
+    line-height: .86;
+    letter-spacing: -.035em;
+  }
+
+  .hero .line {
+    color: var(--ink);
+  }
+
+  .hero .line:nth-child(2) {
+    margin-left: auto;
+  }
+
+  .hero .line:nth-child(3) {
+    position: relative;
+    color: var(--teal);
+    font-stretch: 100%;
+  }
+
+  .hero .dot {
+    position: relative;
+    display: inline;
+  }
+
+  /* Sits on the full stop, and grows out of it */
+  .dot i {
+    display: none;
+  }
+
+  .hero .sticker {
+    position: absolute;
+    z-index: 0;
+    top: clamp(4px, 1.5svh, 18px);
+    right: var(--pad);
+    display: block;
+    width: min(17vw, 25svh);
+    height: auto;
+    rotate: 7deg;
+  }
+
+  .hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+  }
+
+  .hero .lede {
+    max-width: 30em;
+    margin: 0;
+    font-size: clamp(17px, 1.7vw, 25px);
+    line-height: 1.4;
+  }
+
+  /* Projects */
+  .projects {
+    position: relative;
+    padding: 0;
+    background: var(--teal);
+    color: var(--deep);
+    scroll-margin: 0;
+  }
+
+  .section-title {
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: 12svh var(--pad) 7svh;
+  }
+
+  .section-title h2 {
+    font-size: min(15.4vw, 34svh);
+    font-stretch: 125%;
+    line-height: .86;
+    letter-spacing: -.035em;
+  }
+
+  .section-title span:last-child {
+    margin-left: auto;
+  }
+
+  .grid {
+    --strip: clamp(42px, 6.6svh, 62px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: min(1120px, 100% - 2 * var(--pad));
+    margin-inline: auto;
+    counter-reset: card;
+  }
+
+  .card {
+    counter-increment: card;
+    height: var(--card, 520px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: var(--ink);
+    overflow: visible;
+  }
+
+  .card:nth-child(3n + 2) { --paint: #12333d }
+  .card:nth-child(3n) { --paint: #1a2a3c }
+
+  .card > a {
+    display: grid;
+    grid-template: var(--strip) minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: clamp(20px, 2.4vw, 34px);
+    height: 100%;
+    padding: 0 clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 22px);
+    border-radius: inherit;
+    background: var(--paint, var(--bg));
+    box-shadow: 0 -1px 0 #ffffff24, 0 -14px 34px #04101440;
+  }
+
+  .card > a:focus-visible {
+    outline-color: var(--ink);
+    outline-offset: -5px;
+  }
+
+  .cardtext {
+    display: contents;
+  }
+
+  .cardtext h3 {
+    grid-area: 1 / 1;
+    align-self: center;
+    display: flex;
+    align-items: baseline;
+    gap: .5em;
+    font-size: calc(var(--strip) * .62);
+    line-height: 1;
+    letter-spacing: -.03em;
+  }
+
+  .cardtext h3::before {
+    content: counter(card, decimal-leading-zero) / "";
+    color: var(--muted);
+    font: 500 14px var(--mono);
+    letter-spacing: 0;
+  }
+
+  .cardtext .category {
+    grid-area: 1 / 2;
+    align-self: center;
+    justify-self: end;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .thumb {
+    grid-area: 2 / 1;
+    aspect-ratio: auto;
+    border-radius: 9px;
+  }
+
+  .thumb img {
+    object-position: 50% 30%;
+  }
+
+  .card > a[href^=winnowbox] img { object-position: 0 0 }
+
+  .cardtext p {
+    grid-area: 2 / 2;
+    align-self: end;
+    color: var(--ink);
+    font: 800 clamp(24px, 2.9vw, 42px)/1.04 var(--display);
+    font-stretch: 88%;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+
+  .more:not(.banner-link) {
+    margin: 48px auto 0;
+    padding: 17px 26px;
+    border-radius: 999px;
+    background: var(--deep);
+    color: var(--teal);
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    height: 16svh;
+  }
+
+  .bars i {
+    display: none;
+  }
+
+  /* Bio */
+  .about {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    scroll-margin: 0;
+  }
+
+  .about-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100svh;
+    min-height: 480px;
+    overflow: clip;
+  }
+
+  .about-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 55%, #17394a, transparent 62%);
+  }
+
+  .about h2 {
+    display: contents;
+    font-size: min(18.2vw, 38svh);
+    font-stretch: 125%;
+    line-height: .8;
+    letter-spacing: -.04em;
+  }
+
+  .about h2 span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .about h2 span:first-child {
+    z-index: 0;
+    top: 11svh;
+    left: var(--pad);
+  }
+
+  .about h2 span:last-child {
+    z-index: 2;
+    right: var(--pad);
+    bottom: 9svh;
+    color: var(--teal);
+  }
+
+  .about .about-photo {
+    z-index: 1;
+    width: min(74svh, 88vw);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .about-photo img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  .about-text {
+    max-width: calc(1000px + 2 * var(--pad));
+    margin: auto;
+    padding: 9svh var(--pad) 20svh;
+  }
+
+  .about-text p:not(.eyebrow) {
+    max-width: none;
+    margin: 0 0 1.1em;
+    color: var(--ink);
+    font-size: clamp(20px, 2.35vw, 33px);
+    line-height: 1.42;
+    letter-spacing: -.012em;
+  }
+
+  .about-text .actions {
+    margin-top: 40px;
+  }
+
+  /* Personal infrastructure */
+  .setups {
+    padding: 13svh max(var(--pad), 50vw - 630px) 14svh;
+    border: 0;
+    background: var(--panel);
+    scroll-margin: 0;
+  }
+
+  .setups > h2 {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5svh;
+    font-size: min(7.7vw, 108px);
+    font-stretch: 100%;
+    line-height: .9;
+    letter-spacing: -.035em;
+  }
+
+  .setups > h2 span:first-child { font-stretch: 125% }
+  .setups > h2 span:last-child { font-stretch: 78% }
+
+  /* Full project portfolio */
+  .all-projects {
+    padding: 0;
+    border: 0;
+  }
+
+  .banner-link {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    width: 100%;
+    min-height: 100svh;
+    margin: 0;
+    padding: 8svh var(--pad);
+    border: 0;
+    border-radius: 0;
+    background: var(--teal);
+    color: var(--deep);
+    font-size: min(17vw, 29svh);
+    font-stretch: 125%;
+    line-height: .84;
+    letter-spacing: -.04em;
+    text-align: left;
+    transition: background-color .25s;
+  }
+
+  .banner-link:is(:hover, :focus-visible) {
+    background: var(--ink);
+  }
+
+  .banner-link:focus-visible {
+    outline-offset: -10px;
+    outline-color: var(--deep);
+  }
+
+  .banner-link span:nth-child(2) {
+    margin-left: auto;
+  }
+
+  .banner-link svg {
+    position: absolute;
+    top: 9svh;
+    right: var(--pad);
+    width: min(17vw, 25svh);
+    height: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.4;
+  }
+
+  .all-projects {
+    position: relative;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --head: 101px;
+  }
+
+  .canvas[data-layout=editorial] {
+    .hero-stage {
+      justify-content: flex-start;
+      gap: 0;
+    }
+
+    .hero h1 {
+      margin-top: auto;
+      font-size: min(20.6vw, 19svh);
+      font-stretch: 100%;
+    }
+
+    .hero .line:nth-child(3) {
+      font-stretch: 62%;
+    }
+
+    .hero .sticker {
+      width: min(46vw, 25svh);
+      right: calc(var(--pad) - 4px);
+    }
+
+    .hero-foot {
+      margin-top: 4svh;
+    }
+
+    .hero .actions {
+      display: flex;
+    }
+
+    .section-title h2 {
+      font-size: min(20.5vw, 24svh);
+      font-stretch: 100%;
+    }
+
+    .grid {
+      --strip: clamp(38px, 6.2svh, 48px);
+      width: calc(100% - 24px);
+    }
+
+    .card {
+      height: var(--card, 400px);
+    }
+
+    .card > a {
+      grid-template: var(--strip) minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+      gap: 0 10px;
+      padding: 0 12px 16px;
+    }
+
+    .cardtext h3 {
+      font-size: calc(var(--strip) * .58);
+    }
+
+    .cardtext h3::before {
+      font-size: 11px;
+    }
+
+    .cardtext .category {
+      font-size: 10px;
+    }
+
+    .thumb {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+
+    .cardtext p {
+      grid-area: 3 / 1 / 4 / 3;
+      margin-top: 14px;
+      font-size: clamp(23px, 7vw, 30px);
+    }
+
+    .about h2 {
+      font-size: min(34vw, 25svh);
+      font-stretch: 62%;
+    }
+
+    .about h2 span:first-child {
+      top: 8svh;
+    }
+
+    .about h2 span:last-child {
+      bottom: 11svh;
+    }
+
+    .about .about-photo {
+      width: min(100vw, 62svh);
+    }
+
+    .setups > h2 {
+      display: block;
+      font-size: 20vw;
+    }
+
+    .setups > h2 span:first-child { font-stretch: 100% }
+    .setups > h2 span:last-child { font-stretch: 62% }
+
+    .banner-link {
+      min-height: 84svh;
+      font-size: 20.8vw;
+      font-stretch: 100%;
+      line-height: .9;
+    }
+
+    .banner-link svg {
+      width: 25vw;
+    }
+  }
+}
+
+/* ---------- Project pages and the setups page: the same type, with less going on ---------- */
+
+.canvas[data-layout=sticker] {
+  .catalog h1 {
+    font-size: min(15vw, 170px);
+    font-stretch: 125%;
+    line-height: .9;
+    letter-spacing: -.04em;
+  }
+
+  .detail h1 {
+    margin-bottom: 40px;
+    font-size: min(13vw, 132px);
+  }
+
+  .setups h1 {
+    font-size: min(8.4vw, 104px);
+    font-stretch: 112%;
+    line-height: .95;
+    letter-spacing: -.035em;
+  }
+
+  [data-page=projects] h2 {
+    font-size: clamp(38px, 6vw, 78px);
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
+
+  .article :is(h2, h3) {
+    font-family: var(--display);
+    font-weight: 800;
+    font-stretch: 105%;
+  }
+
+  .banner-link {
+    background: var(--teal);
+    color: var(--deep);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(24px, 3vw, 38px);
+  }
+
+  .banner-link:is(:hover, :focus-visible) {
+    background: var(--ink);
+  }
+
+  .banner-link svg {
+    fill: currentColor;
+  }
+}
+
+@media (max-width: 700px) {
+  .canvas[data-layout=sticker] {
+    .catalog h1 {
+      font-size: 19vw;
+      font-stretch: 100%;
+    }
+
+    /* Narrow letters, so that the longest name fits */
+    .detail h1 {
+      margin-bottom: 26px;
+      font-size: 17.5vw;
+      font-stretch: 78%;
+    }
+
+    .setups h1 {
+      font-size: 19.5vw;
+      font-stretch: 62%;
+    }
+
+    [data-page=projects] h2 {
+      font-size: 11.5vw;
+      font-stretch: 88%;
+    }
+
+    [data-page=projects] .detail {
+      padding-bottom: 120px;
+    }
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/*
+  Each animated element names its keyframes (--a), its timeline (--tl), and where on it to start and stop:
+  a phase plus --r0 and --r1. Ranges are in svh from a fixed point, so a phone's moving address bar can't shift them.
+*/
+.motion {
+  .canvas[data-layout=editorial] {
+    .hero {
+      height: 215svh;
+      margin-bottom: -65svh;
+      view-timeline: --hero;
+      --owns: --hero;
+    }
+
+    .hero-stage {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+      padding-bottom: calc(100lvh - 100svh + var(--head) + clamp(24px, 5svh, 52px));
+      overflow: clip;
+    }
+
+    /* The hero's stage starts under the header, so its content moves with the header's height */
+    .dot i {
+      position: absolute;
+      bottom: .175em;
+      left: .055em;
+      display: block;
+      width: .15em;
+      height: .13em;
+      background: var(--teal);
+    }
+
+    .projects {
+      background: linear-gradient(transparent calc(65svh - 2px), var(--teal) 0);
+    }
+
+    .section-title {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: 0;
+      view-timeline: --title;
+      --owns: --title;
+    }
+
+    .grid {
+      --base: 2.5svh;
+      --step: 66svh;
+      --tail: 92svh;
+      --card: calc(97svh - var(--base) - 5 * var(--strip));
+      grid-template-rows: repeat(5, var(--step)) calc(var(--card) + var(--tail));
+      gap: 0;
+      view-timeline: --deck;
+      --owns: --deck;
+    }
+
+    .card {
+      grid-area: var(--row) / 1 / -1 / 2;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--base) + var(--i) * var(--strip));
+      margin-bottom: calc((5 - var(--i)) * var(--strip));
+      transform-origin: 50% 50%;
+      --stuck: calc(var(--i) * var(--step) - var(--base) - var(--i) * var(--strip));
+      --k: calc(var(--i) - 2.5);
+    }
+
+    .card:nth-child(1) { --i: 0; --row: 1; --lean: -5deg; --drift: -5vw }
+    .card:nth-child(2) { --i: 1; --row: 2; --lean: 6deg; --drift: 7vw }
+    .card:nth-child(3) { --i: 2; --row: 3; --lean: -7deg; --drift: -4vw }
+    .card:nth-child(4) { --i: 3; --row: 4; --lean: 5deg; --drift: 8vw }
+    .card:nth-child(5) { --i: 4; --row: 5; --lean: -6deg; --drift: -8vw }
+    .card:nth-child(6) { --i: 5; --row: 6; --lean: 7deg; --drift: 5vw }
+
+    .more:not(.banner-link) {
+      position: relative;
+      margin-top: 0;
+    }
+
+    .bars {
+      height: 62svh;
+      margin-bottom: -1px;
+      view-timeline: --bars;
+      --owns: --bars;
+    }
+
+    .bars i {
+      display: block;
+      margin-right: -1px;
+      background: var(--bg);
+      transform-origin: 50% 100%;
+    }
+
+    .about {
+      position: relative;
+      margin-top: -50svh;
+    }
+
+    .about-pin {
+      height: 165svh;
+      view-timeline: --bio;
+      --owns: --bio;
+    }
+
+    .about-stage {
+      position: sticky;
+      top: 0;
+    }
+
+    .about-text p:not(.eyebrow) {
+      background: linear-gradient(var(--ink) 42%, #7890a3 58%) 0 0 / 100% 240%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      view-timeline: --para;
+      --owns: --para;
+    }
+
+    .setups {
+      view-timeline: --infra;
+      --owns: --infra;
+    }
+
+    #setup-panel {
+      view-timeline: --panel;
+      --owns: --panel;
+    }
+
+    .all-projects {
+      height: 150svh;
+      view-timeline: --end;
+      --owns: --end;
+    }
+
+    .banner-link {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+    }
+  }
+
+  /* Links into the bio land where Joe has arrived, not on the empty stage */
+  .canvas[data-layout=editorial] .about {
+    scroll-margin-top: -46svh;
+  }
+
+  .canvas[data-layout=editorial] .projects {
+    scroll-margin-top: -10svh;
+  }
+}
+
+.motion .canvas[data-layout=editorial] :is(
+  .hero .line, .dot i, .hero .sticker, .hero-foot,
+  .section-title h2, .section-title span,
+  .card, .card > a, .thumb img,
+  .bars i,
+  .about h2 span, .about-photo, .about-text p:not(.eyebrow),
+  .setups, .setups > h2 span, #setup-panel,
+  .banner-link, .banner-link span, .banner-link svg
+),
+.motion .canvas[data-layout=editorial] .about-stage::before {
+  animation: var(--a) linear both;
+  animation-timeline: var(--tl);
+  animation-range: var(--phase) var(--r0) var(--phase) var(--r1);
+}
+
+.motion .canvas[data-layout=editorial] {
+  .hero { --tl: --hero; --phase: contain }
+  .hero .line:nth-child(1) { --a: hero-one; --r1: 62svh }
+  .hero .line:nth-child(2) { --a: hero-two; --r1: 62svh }
+  .hero .line:nth-child(3) { --a: hero-three; --r1: 100svh }
+  .dot i { --a: dot; --r0: 18svh; --r1: 92svh }
+  .hero .sticker { --a: peel; --r1: 65svh }
+  .hero-foot { --a: sink; --r1: 38svh }
+
+  .section-title { --tl: --title; --phase: cover }
+  .section-title h2 { --a: recede; --r0: 135svh; --r1: 200svh }
+  .section-title span { --a: from-left; --r0: 8svh; --r1: 92svh }
+  .section-title span:last-child { --a: from-right }
+
+  .grid { --tl: --deck; --phase: contain }
+  .card { --a: fan; --r0: calc(5 * var(--step) - var(--base) - 5 * var(--strip) + 14svh); --r1: calc(5 * var(--step) - var(--base) - 5 * var(--strip) + 80svh) }
+  .card > a { --a: deal; --r0: calc(var(--stuck) - 74svh); --r1: var(--stuck) }
+  .thumb img { --a: settle; --r0: calc(var(--stuck) - 70svh); --r1: calc(var(--stuck) + 30svh) }
+
+  .bars { --tl: --bars; --phase: cover }
+  .bars i { --a: rise; --r0: calc(4svh + var(--late)); --r1: calc(64svh + var(--late)) }
+  .bars i:nth-child(1) { --late: 16svh }
+  .bars i:nth-child(2) { --late: 4svh }
+  .bars i:nth-child(3) { --late: 28svh }
+  .bars i:nth-child(4) { --late: 10svh }
+  .bars i:nth-child(5) { --late: 0svh }
+  .bars i:nth-child(6) { --late: 21svh }
+
+  .about-pin { --tl: --bio; --phase: contain }
+  .about h2 span:first-child { --a: hi; --r0: -85svh; --r1: 10svh }
+  .about h2 span:last-child { --a: im-joe; --r0: -70svh; --r1: 45svh }
+  /* Waits until the teal behind it has gone */
+  .about-stage::before { --a: glow; --r0: -8svh; --r1: 25svh }
+  .about-photo { --a: arrive; --r0: -80svh; --r1: 45svh }
+  .about-text { --tl: --para; --phase: cover }
+  .about-text p:not(.eyebrow) { --a: read; --r0: 18svh; --r1: calc(35% + 34svh) }
+
+  .setups { --tl: --infra; --phase: cover; --a: widen; --r0: 0svh; --r1: 80svh }
+  .setups > h2 span { --a: wide-in; --r0: 12svh; --r1: 78svh }
+  .setups > h2 span:last-child { --a: narrow-in }
+  #setup-panel { --tl: --panel; --a: open; --r0: 0svh; --r1: 46svh }
+
+  .all-projects { --tl: --end; --phase: cover }
+  .banner-link { --a: unfold; --r0: 10svh; --r1: 125svh }
+  .banner-link span { --a: from-left; --r0: 40svh; --r1: 128svh }
+  .banner-link span:nth-child(2) { --a: from-right }
+  .banner-link svg { --a: arrow; --r0: 70svh; --r1: 140svh }
+}
+
+/* Never mask the 3D view, which visitors can drag */
+.motion #setup-panel:has(.setup-stage:not([hidden])) {
+  animation: none !important;
+}
+
+@keyframes hero-one { to { transform: translateX(-62vw); font-stretch: 62% } }
+@keyframes hero-two { to { transform: translateX(62vw); font-stretch: 62% } }
+@keyframes hero-three { 35% { transform: none } 90%, to { transform: translateY(-14svh) } }
+@keyframes peel { to { transform: translate(26vw, -30svh) rotate(65deg) scale(.7) } }
+@keyframes sink { to { transform: translateY(12svh); opacity: 0 } }
+
+/* Steps of about x2, so that it seems to grow at a steady speed */
+@keyframes dot {
+  0% { transform: scale(.8) }
+  15% { transform: scale(1.6) }
+  30% { transform: scale(3.6) }
+  45% { transform: scale(8) }
+  60% { transform: scale(18) }
+  75% { transform: scale(40) }
+  90% { transform: scale(88) }
+  100% { transform: scale(150) }
+}
+
+@keyframes from-left { from { transform: translateX(-70vw); font-stretch: 62% } }
+@keyframes from-right { from { transform: translateX(70vw); font-stretch: 62% } }
+@keyframes recede { to { opacity: .13 } }
+@keyframes deal { from { transform: translate(var(--drift), 6svh) rotate(var(--lean)) } }
+@keyframes settle { from { transform: scale(1.35) } }
+
+@keyframes fan {
+  to {
+    transform:
+      translate(calc(var(--k) * var(--spread, 10.6vw)), calc(var(--k) * -1 * var(--strip) + var(--k) * var(--k) * 1.5svh + var(--lift, -3svh)))
+      rotate(calc(var(--k) * 7deg))
+      scale(var(--shrink, .5));
+  }
+}
+
+@keyframes rise { from { transform: scaleY(0) } }
+@keyframes hi { from { transform: translateX(-75vw) } }
+@keyframes im-joe { from { transform: translateX(105vw) } }
+@keyframes arrive {
+  from { transform: translateY(75svh) rotate(-16deg) scale(.55) }
+  70% { transform: translateY(0) rotate(5deg) scale(1.03) }
+}
+@keyframes glow { from { opacity: 0 } }
+@keyframes read { from { background-position: 0 100% } to { background-position: 0 0 } }
+@keyframes widen { from { clip-path: inset(0 9vw round 36px) } to { clip-path: inset(0 0 round 0px) } }
+@keyframes wide-in { from { font-stretch: 62% } }
+@keyframes narrow-in { from { font-stretch: 125% } }
+@keyframes open { from { clip-path: inset(0 42% round 20px) } to { clip-path: inset(0 0% round 0px) } }
+@keyframes unfold { from { clip-path: inset(40svh 24vw round 18px) } to { clip-path: inset(0svh 0vw round 0px) } }
+@keyframes arrow { from { transform: translate(-60vw, 60svh) } }
+
+@media (max-width: 700px) {
+  .motion .canvas[data-layout=editorial] {
+    .card { --spread: 9vw; --shrink: .56 }
+  }
+
+  @keyframes wide-in { from { transform: translateX(-60vw); font-stretch: 62% } }
+  @keyframes narrow-in { from { transform: translateX(60vw) } }
+}
+
+/* Project pages */
+.motion .canvas[data-layout=sticker] {
+  .detail {
+    view-timeline: --detail;
+    --owns: --detail;
+    --tl: --detail;
+    --phase: cover;
+  }
+
+  /* No transform on the name: its link covers the whole entry, and a transform would shrink that to the name */
+  [data-page=projects] h2 a { --a: wide-name; --r0: 6svh; --r1: 66svh }
+  .project-introduction { --a: lift; --r0: 12svh; --r1: 64svh }
+  .project-overview > :is(img, .project-video) { --a: slot; --r0: 14svh; --r1: 74svh }
+
+  /* On its own page a project is on screen from the start, so only the way out moves */
+  .detail h1 { --a: squeeze; --r0: calc(100svh - 110px); --r1: calc(100svh + 170px) }
+
+  .catalog:has(.banner-link) {
+    view-timeline: --catalog;
+    --owns: --catalog;
+  }
+
+  .banner-link { --tl: --catalog; --phase: cover; --a: push; --r0: calc(100% - 100svh - 230px); --r1: calc(100% - 100svh + 10px) }
+}
+
+.motion .canvas[data-layout=sticker] :is(
+  [data-page=projects] .detail:not(:first-child) :is(h2 a, .project-introduction, .project-overview > :is(img, .project-video)),
+  .detail h1, .catalog .banner-link
+) {
+  animation: var(--a) linear both;
+  animation-timeline: var(--tl);
+  animation-range: var(--phase) var(--r0) var(--phase) var(--r1);
+}
+
+@keyframes wide-name { from { font-stretch: 62%; letter-spacing: -.05em } }
+@keyframes lift { from { transform: translateY(14svh); opacity: 0 } }
+@keyframes slot { from { clip-path: inset(0 0 0 72% round 12px); transform: translateX(9vw) } to { clip-path: inset(0 0 0 0% round 12px) } }
+@keyframes squeeze { to { font-stretch: 62% } }
+@keyframes push { from { transform: translateX(-26vw) } }
