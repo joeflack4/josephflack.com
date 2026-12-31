@@ -1,0 +1,472 @@
+/* The home page's layout for the scroll film. Everything outside `.filming` is also the calm version of the page:
+   what visitors see with reduced motion, with find in page open, or if the script never runs. */
+
+.space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+.home .outer,
+.home .canvas {
+  overflow: clip;
+}
+
+.home .site-nav {
+  position: absolute;
+  z-index: 20;
+  inset: 0 max(44px, 50% - 586px) auto;
+}
+
+/* Opening titles */
+.home .canvas[data-layout=sticker] .hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-height: 100svh;
+  padding: 96px 0 40px;
+  border: 0;
+}
+
+.home .canvas[data-layout=sticker] .hero h1 {
+  margin: 0 0 clamp(20px, 3.4svh, 34px);
+  font-size: clamp(56px, min(10.2vw, 17svh), 148px);
+  line-height: .98;
+  letter-spacing: -.042em;
+}
+
+.home .canvas[data-layout=sticker] .hero h1 span {
+  display: block;
+}
+
+.home .canvas[data-layout=sticker] .hero .lede {
+  max-width: 30em;
+  text-wrap: balance;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+
+.home .canvas[data-layout=sticker] .hero .actions {
+  display: flex;
+  margin-top: 28px;
+}
+
+.home .canvas[data-layout=sticker] .sticker {
+  position: absolute;
+  right: 0;
+  bottom: clamp(36px, 8svh, 84px);
+  width: clamp(150px, 17vw, 250px);
+  height: auto;
+}
+
+.home .hero::after {
+  inset: 0 calc(50% - 50vw) 0 45%;
+  opacity: calc(.36 * var(--grid, 1));
+}
+
+/* Bio */
+.home .canvas[data-layout=sticker] #about {
+  background: none;
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+  min-height: 100svh;
+  padding: 56px 0;
+  text-align: left;
+}
+
+.home .canvas[data-layout=sticker] #about .about-photo {
+  width: min(100%, 460px, 62svh);
+}
+
+.home .canvas[data-layout=sticker] #about h2 {
+  font-size: clamp(40px, 5vw, 68px);
+  letter-spacing: -.045em;
+}
+
+.home .canvas[data-layout=sticker] #about .actions {
+  justify-content: flex-start;
+}
+
+/* Personal infrastructure */
+.home .setups {
+  min-height: 100svh;
+}
+
+.home .setups > h2 {
+  font-size: clamp(32px, 4.4vw, 56px);
+  letter-spacing: -.045em;
+}
+
+/* Last frame: the button that holds everything the camera has been flying through */
+.home .all-projects {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 0;
+  border: 0;
+}
+
+.home .all-projects .banner-link {
+  position: relative;
+  width: 100%;
+  height: min(52svh, 520px);
+  font-size: clamp(34px, 6.4vw, 92px);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.filming body,
+.drifting body {
+  background: var(--bg);
+}
+
+.filming .outer,
+.filming .canvas,
+.drifting .outer,
+.drifting .canvas {
+  position: relative;
+  z-index: 1;
+  background: none;
+}
+
+/* ---------- While the camera runs ---------- */
+
+.filming {
+  overflow-anchor: none;
+}
+
+.filming .track {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  max-width: 1260px;
+  margin: auto;
+  padding-inline: 44px;
+  pointer-events: none;
+}
+
+.filming .track-last {
+  position: static;
+  max-width: none;
+  padding-inline: 0;
+}
+
+.filming .track::before {
+  content: "";
+  display: block;
+  height: var(--before, 0);
+}
+
+/* Pinned while the camera arrives, free while it moves down a section taller than the screen, pinned again as it leaves.
+   Percentages follow the real height of the window, so a phone's address bar can come and go. */
+.filming .track > section {
+  position: sticky;
+  top: min(0px, 100% - var(--h, 100%));
+  bottom: calc(100% - var(--h, 100%));
+  scroll-margin: 0;
+  border: 0;
+  background: none;
+}
+
+.filming .track-hero { z-index: 5; }
+.filming .track-projects { z-index: 2; }
+.filming .track-about { z-index: 1; }
+.filming .track-setups { z-index: 4; }
+.filming .track-last { position: relative; z-index: 6; }
+
+.filming #about { --lead: 2.5; }
+.filming #setups { --lead: .85; }
+
+.filming .shot {
+  transform-origin: 0 0;
+}
+
+/* The first and last frames must not wait for the script. */
+.filming .projects .shot,
+.filming #about .shot {
+  will-change: transform, opacity;
+}
+
+.filming .canvas[data-layout=sticker] #projects {
+  height: 100svh;
+  padding: 0;
+}
+
+.filming #projects .section-title {
+  position: absolute;
+  top: clamp(28px, 7svh, 72px);
+  left: 0;
+  margin: 0;
+}
+
+.filming #projects .section-title h2 {
+  font-size: clamp(32px, 4.4vw, 60px);
+  letter-spacing: -.045em;
+}
+
+.filming #projects .grid {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.filming #projects .card {
+  position: absolute;
+  inset-block: 9svh 0;
+  left: 0;
+  width: min(54%, 660px, 92svh);
+  height: fit-content;
+  margin-block: auto;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+.filming #projects .card:nth-child(even) {
+  right: 0;
+  left: auto;
+}
+
+.filming #projects .card:nth-child(1) { z-index: 6; }
+.filming #projects .card:nth-child(2) { z-index: 5; }
+.filming #projects .card:nth-child(3) { z-index: 4; }
+.filming #projects .card:nth-child(4) { z-index: 3; }
+.filming #projects .card:nth-child(5) { z-index: 2; }
+.filming #projects .card:nth-child(6) { z-index: 1; }
+
+.filming #projects .thumb {
+  aspect-ratio: 1.78;
+  border-radius: 10px;
+}
+
+.filming #projects .cardtext {
+  padding: 18px 10px 12px;
+}
+
+.filming #projects .cardtext h3 {
+  font-size: clamp(30px, 3.4vw, 46px);
+  letter-spacing: -.04em;
+}
+
+.filming #projects .cardtext p {
+  font-size: 18px;
+}
+
+.filming #projects .more {
+  position: absolute;
+  bottom: 13svh;
+  left: 0;
+  margin: 0;
+  font: 700 clamp(24px, 2.4vw, 34px)/1.1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+
+.filming .setups {
+  padding-block: 72px 40px;
+}
+
+.filming .all-projects .banner-link {
+  border-width: 2px;
+  background: none;
+}
+
+.filming .all-projects .banner-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #13363d, var(--panel) 65%);
+  opacity: calc(var(--fill, 1) * .5);
+}
+
+.filming .all-projects .banner-link {
+  color: rgb(239 245 249 / var(--ink-in, 1));
+}
+
+@media (max-width: 850px) {
+  .home .site-nav {
+    inset-inline: 25px;
+  }
+
+  .filming .track:not(.track-last) {
+    padding-inline: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  .home .canvas[data-layout=sticker] .hero {
+    justify-content: flex-end;
+    padding: 110px 0 max(40px, 6svh);
+  }
+
+  .home .canvas[data-layout=sticker] .hero h1 {
+    font-size: clamp(48px, min(17.4vw, 11svh), 96px);
+  }
+
+  .home .canvas[data-layout=sticker] .sticker {
+    position: static;
+    order: -1;
+    width: min(36vw, 20svh);
+    height: auto;
+    margin: 0 0 auto auto;
+  }
+
+  .home .hero::after {
+    inset-inline-start: calc(50% - 50vw);
+    mask-image: linear-gradient(200deg, #000, transparent 75%);
+  }
+
+  .home .canvas[data-layout=sticker] #about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 28px 0 48px;
+  }
+
+  .home .canvas[data-layout=sticker] #about .about-photo {
+    width: min(78vw, 42svh);
+    align-self: center;
+  }
+
+  .home .canvas[data-layout=sticker] #about h2 {
+    font-size: 48px;
+  }
+
+  .home .all-projects .banner-link {
+    height: 44svh;
+    padding: 24px;
+    font-size: clamp(46px, 14vw, 72px);
+  }
+
+  .filming #projects .card,
+  .filming #projects .card:nth-child(even) {
+    inset-inline: 0;
+    width: min(100%, 440px);
+    margin-inline: auto;
+    padding: 9px;
+  }
+
+  .filming #projects .card {
+    inset-block: 20svh 0;
+  }
+
+  .filming #projects .card:nth-child(even) {
+    inset-block: 0 12svh;
+  }
+
+  .filming #projects .thumb {
+    aspect-ratio: 1.6;
+  }
+
+  .filming #projects .cardtext p {
+    font-size: 16px;
+  }
+
+  .filming #projects .more {
+    bottom: 16svh;
+    left: 14px;
+  }
+
+  .filming .setups {
+    padding-block: 40px 36px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home .site-nav {
+    inset-inline: 19px;
+  }
+
+  .filming .track:not(.track-last) {
+    padding-inline: 19px;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (min-width: 561px) {
+  .home .canvas[data-layout=sticker] .hero {
+    justify-content: center;
+    padding: 84px 0 16px;
+  }
+
+  .home .canvas[data-layout=sticker] .hero h1 {
+    margin-bottom: 14px;
+  }
+
+  .home .canvas[data-layout=sticker] .hero .actions {
+    margin-top: 16px;
+  }
+
+  .home .canvas[data-layout=sticker] #about {
+    align-items: start;
+  }
+
+  .filming #projects .section-title {
+    right: 0;
+    left: auto;
+  }
+
+  .filming #projects .card {
+    inset-block: 0;
+    padding: 8px;
+  }
+
+  .filming #projects .thumb {
+    aspect-ratio: 2.3;
+  }
+
+  .filming #projects .cardtext {
+    padding: 8px 8px 4px;
+  }
+}
+
+/* ---------- From one page to the next ---------- */
+
+/* The picture on a home page card becomes the picture on the project's page, where the browser supports it.
+   Each page's head switches this on, because browsers read that rule before linked styles have loaded. */
+@media (prefers-reduced-motion: no-preference) {
+  #grid[data-page]:not([data-page=projects]) .project-overview img {
+    view-transition-name: shot;
+  }
+
+  ::view-transition-group(shot) {
+    animation-duration: .5s;
+    animation-timing-function: cubic-bezier(.3, 0, .1, 1);
+  }
+
+  ::view-transition-old(shot),
+  ::view-transition-new(shot) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ::view-transition-old(root) {
+    animation: pass .4s ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: arrive .5s ease-out both;
+  }
+}
+
+@keyframes pass {
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(.86);
+  }
+}

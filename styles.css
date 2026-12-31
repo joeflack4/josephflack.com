@@ -794,3 +794,92 @@ html.deck{scroll-snap-type:y proximity;scroll-padding-top:var(--toolbar)}html.de
     padding-inline-start: 0;
   }
 }
+
+/* The wand in the navigation, and the magic versions it opens */
+.magic,
+.magic-choices:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.magic-choices:not([hidden]) {
+  animation: magic-open .22s ease-out;
+}
+
+@keyframes magic-open {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+.magic-button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  margin-block: -12px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.magic-button:hover {
+  color: var(--teal);
+}
+
+.magic-choices a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin-block: -6px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--teal);
+  border-radius: 7px;
+  color: var(--teal);
+  font: 700 13px/1 var(--mono);
+}
+
+.magic-choices a:hover {
+  background: #13363d;
+}
+
+.magic svg,
+.magic-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.magic-choices svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 560px) {
+  .magic,
+  .magic-choices:not([hidden]) {
+    gap: 5px;
+  }
+
+  .magic-button {
+    padding: 0 2px;
+  }
+
+  .magic-choices a {
+    gap: 2px;
+    padding: 0 5px 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-choices:not([hidden]) {
+    animation: none;
+  }
+}
