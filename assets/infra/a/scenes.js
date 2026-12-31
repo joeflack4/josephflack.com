@@ -26,7 +26,7 @@ const device = (id, level, name, o) => ({
 });
 
 const devices = [
-  device('laptop', 1, 'Laptop', {text: 'My default computer for projects. It runs the full setup: an orchestrator for everything, one for each project, and sub-agents for the single jobs.',
+  device('laptop', 1, 'Laptop', {text: 'It runs the full setup: an orchestrator for everything, one for each project, and sub-agents for the single jobs.',
     facts: [['Same job on two computers', 'The default one does it, and the other stands back']]}),
   device('desktop', 2, 'Desktop', {text: 'The second computer runs exactly the same setup. One skill keeps all the others the same on every computer.',
     facts: [['Scheduled jobs', 'One computer claims a job first, so that it runs only once']]}),
@@ -166,7 +166,7 @@ const appsScene = {
     ...apps.flatMap(a => a.parts),
     {id: 'actions', layer: 'actions-pad', kind: 'pipeline', icon: 'si-githubactions', name: 'GitHub Actions', hint: 'Deploys the apps to Cloud Run', at: [0, .1], color: TEAL, main: true, always: true,
       text: 'Deploys the live apps to Google Cloud Run, with a workflow in each app’s own repo. Services scale down when nobody is using them, which keeps small apps cheap.',
-      facts: [['Tried first', 'VizPilot and CarePath deploy to a staging copy before the live one']]},
+      facts: [['Runs on', 'Google Cloud Run']]},
     {id: 'terraform', layer: 'terraform-pad', kind: 'switches', icon: 'si-terraform', name: 'Terraform', hint: 'Builds CarePath’s AWS side', at: [0, .1], color: '#a9cbe0', main: true, always: true,
       text: 'Describes CarePath’s larger setup on AWS as code: the network, the Kubernetes cluster and the databases. All of it can be created for a test and taken down again.',
       facts: [['Used by', 'CarePath only. The other apps don’t need it']]},
