@@ -30,6 +30,14 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 - Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut screenshot is an optimized copy of `media/genonaut/portfolio-screenshots/genonaut-gallery.jpeg` in the content repo, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
 - Screenshot candidates for Seekr, CarePath and VizPilot are in `media/<project>/portfolio-screenshots/` in the content repo. The CarePath and VizPilot images are optimized copies of `carepath-screens1.png` and `vizpilot-screen.png` there. Copy a selected image into `assets/` and update the corresponding project entry when using one.
 
+### Scroll animation
+
+The homepage plays as one camera shot. `assets/scroll/home.js` holds the camera path and its lengths, `lens.js` the maths, `space.js` the dots (plain WebGL) and `scroll.css` the layout. No library is used.
+
+- Place things with CSS. The script puts each element in the world so that it stands exactly where CSS has it when the camera reaches its section. Change `LENGTHS` to make a part longer or shorter.
+- `pages.js` is the lighter version for `projects.html` and the project pages. A new project page needs the same `<style>`, `scroll.css` and `pages.js` lines as the others.
+- With `prefers-reduced-motion`, while printing, after Ctrl/Cmd+F, or if the script can't run, the page is an ordinary one with the same content.
+
 ## Production deploys
 
 The production domain is [josephflack.com](https://josephflack.com/). Pull requests run the site checks. Pushes to `main` and manual deployments run the checks, upload and verify a versioned release over certificate-verified FTPS, and switch the active release after upload. The deployment checks the public pages and assets over HTTPS, allowing Hostinger’s CDN to optimize images, and restores the previous routing config if those checks fail.

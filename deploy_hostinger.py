@@ -16,7 +16,7 @@ from urllib.request import urlopen
 SITE_URL = "https://josephflack.com"
 RELEASES = "portfolio-releases"
 IMAGE_EXTENSIONS = {".gif", ".jpg", ".jpeg", ".png", ".svg", ".webp"}
-ASSET_EXTENSIONS = IMAGE_EXTENSIONS | {".js", ".woff2"}
+ASSET_EXTENSIONS = IMAGE_EXTENSIONS | {".css", ".js", ".woff2"}
 
 
 def public_files():
