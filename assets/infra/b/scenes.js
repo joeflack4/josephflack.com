@@ -1,12 +1,13 @@
-// The two systems: what is in them, how the parts connect, and what each panel says.
+// The three systems: what is in them, how the parts connect, and what each panel says.
 //
 // nodes  id: {shape, color, p: [x, y, z], m: phone position, r: size, part, name, tag}. A node without a name has no button.
-//        `minor` hides the name until the part is in focus, `quiet` always, and `beside` puts it to the right.
+//        `minor` hides the name until the part is in focus, `quiet` always, and `beside` puts it to the right. A `sign` is only a name. `room` is the radius to keep in view, for a long name.
 // links  'from>to': {color, bend: [x, y, z], dash}. A signal can travel a link both ways.
 // parts  in reading order: title, kicker, text, facts, path (the node ids that its work passes through), frame (what the camera takes in; 'block' is the whole frame),
-//        demo (steps to click through; `front` brings one of the block's devices forward, `sweep` lets Mission Control scan)
+//        demo (steps to click through; `front` brings one of the block's devices forward, `sweep` lets Mission Control scan,
+//        `hold` keeps a signal waiting at a part, `lose` takes a part away, `join` brings the planned links to life)
 // story  the signals that run by themselves
-// block  the frame that three devices share. zone: the dashed area for context
+// block  the frame that three devices share. zone: the dashed area for context. helm: the Kubernetes floor, with Kafka's topics round its hub
 
 const TEAL = 'teal', AMBER = 'amber', VIOLET = 'violet', INK = 'ink';
 
@@ -39,7 +40,7 @@ const agentic = {
     s1: {swarm: 3, p: [5.6, 2.35, 0], m: [-3.5, -2, 0], r: .95, color: AMBER, part: 'helpers', name: 'Sub-agents', quiet: true, from: 'p1'},
     s2: {swarm: 3, p: [6.2, .15, .2], m: [0, -2.2, .4], r: .95, color: AMBER, part: 'helpers', name: 'Sub-agents', quiet: true, from: 'p2'},
     s3: {swarm: 3, p: [5.6, -2.05, 0], m: [3.5, -2, 0], r: .95, color: AMBER, part: 'helpers', name: 'Sub-agents', from: 'p3'},
-    context: {zone: true, p: [-8.4, 8.8, 1.1], m: [-5.5, 11.5, .9], r: .3, color: VIOLET, part: 'context', name: 'Context engineering'},
+    context: {zone: true, sign: true, p: [-8.4, 8.8, 1.1], m: [-5.5, 11.5, .9], r: .3, color: VIOLET, part: 'context', name: 'Context engineering'},
     kb: {shape: 'books', p: [-6.4, 7.65, 0], m: [-4.2, 10.4, 0], r: .72, color: VIOLET, part: 'kb', name: 'KB'},
     skills: {shape: 'wrench', p: [-3.2, 7.65, 0], m: [-2.1, 10.4, 0], r: .78, color: VIOLET, part: 'skills', name: 'Skills'},
     mcp: {shape: 'plug', p: [0, 7.65, 0], m: [0, 10.4, 0], r: .72, color: VIOLET, part: 'mcp', name: 'MCP'},
@@ -210,10 +211,10 @@ const apps = {
   disc: {radii: [3, 6, 9.4, 13], y: -4.8},
   summary: 'The shared pattern behind Joe’s agent-powered apps. VizPilot, CarePath and SpeechCraft each have a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes call a language model on Hugging Face, and CarePath, and SpeechCraft when it’s set up, also ask the Jev decision model. GitHub Actions deploys the live apps to Google Cloud Run. Terraform builds CarePath’s AWS side, which the other two don’t have.',
   nodes: {
-    ...appSystem('vizpilot', 'VizPilot', 2.62, [-1.9, 7.6], 'charts', 'store', 'Postgres'),
-    ...appSystem('carepath', 'CarePath', .52, [1.9, 0.2], 'pulse', 'store', 'Postgres'),
+    ...appSystem('vizpilot', 'VizPilot', 2.62, [-1.9, 7.6], 'charts', 'postgres', 'Postgres'),
+    ...appSystem('carepath', 'CarePath', .52, [1.9, 0.2], 'pulse', 'postgres', 'Postgres'),
     ...appSystem('speechcraft', 'SpeechCraft', 4.5, [-1.9, -7.6], 'voxels', 'island', 'Worlds'),
-    llm: {shape: 'neurons', p: [-.6, -1.1, 1.4], m: [-3.7, 1.6, -1.5], r: 1.5, color: VIOLET, part: 'llm', name: 'LLM'},
+    llm: {shape: 'huggingface', p: [-.6, -1.1, 1.4], m: [-3.7, 1.6, -1.5], r: 1.5, color: VIOLET, part: 'llm', name: 'LLM', tag: 'Hugging Face'},
     jev: {shape: 'chooser', p: [3.3, 1, -2.4], m: [3.9, -4.4, -1.5], r: 1, color: VIOLET, part: 'jev', name: 'Jev'},
     actions: {shape: 'actions', p: [.5, -3.6, 8.6], m: [-3.6, -13.4, 1], r: .95, color: TEAL, part: 'actions', name: 'GitHub Actions', tag: 'Cloud Run'},
     terraform: {shape: 'terraform', p: [13.8, -2.4, 6.2], m: [2, -13.4, 1], r: .85, color: INK, part: 'terraform', name: 'Terraform', tag: 'AWS, only for CarePath'}
@@ -295,4 +296,227 @@ const apps = {
   ]
 };
 
-export const scenes = {agentic, apps};
+// CarePath stands on the Kubernetes helm. Kafka is its hub, what many services share is close to it, and the way in is at the edge
+const scale = {
+  view: {yaw: .05, pitch: .42}, phoneView: {yaw: .06, pitch: .62}, free: true, swing: .12,
+  haze: [['kafka', VIOLET, .15, .5], ['temporal', AMBER, .05, .5], ['data', TEAL, .07, .5]],
+  helm: {y: -3.6, wide: 1.25, plate: 10.6, network: 13.2, topics: [{r: 3.2, y: -2.1, color: VIOLET}, {r: 4.1, y: -2.1, color: TEAL}, {r: 5, y: -2.1, color: AMBER}]},
+  summary: 'CarePath’s scalable AWS setup, with synthetic data only. Kafka is the hub in the middle: the Hub API publishes lab results, eligibility files and claims to three topics, and Airflow subscribes to them. Dashed boxes mark future services that could publish or subscribe too. Round it on a Kubernetes cluster are the Chat API, the Data API and MongoDB, the agents with Temporal and a worker, and dbt. Two separate Postgres databases, a load balancer and the private network surround the cluster. The browser, CloudFront, which is designed but not deployed, and Amazon Bedrock are at the edge. Terraform builds it.',
+  nodes: {
+    browser: {shape: 'browser', p: [-17, -1.4, 8.4], r: 1.05, color: INK, part: 'browser', name: 'Browser'},
+    edge: {shape: 'edge', p: [-17.4, -0.2, 3.2], r: 1.15, color: TEAL, part: 'edge', name: 'CloudFront', tag: 'designed, not deployed'},
+    bucket: {shape: 'bucket', p: [-17.6, 1.2, -2.4], r: .95, color: TEAL, part: 'edge', name: 'Web page (S3)'},
+    balancer: {shape: 'balancer', p: [-13.6, -0.4, 0.6], r: 1, color: TEAL, part: 'balancer', name: 'Load balancer'},
+    chat: {shape: 'chat', p: [-10.8, 2.2, -5.2], r: 1.1, color: TEAL, part: 'chat', name: 'Chat API'},
+    data: {shape: 'chart', p: [-8.8, 0.3, 0.4], r: 1.3, color: TEAL, part: 'data', name: 'Data API', big: true},
+    mongo: {shape: 'mongodb', p: [-9.8, -1.3, 5], r: 1.15, color: TEAL, part: 'mongo', name: 'MongoDB'},
+    hub: {shape: 'intake', p: [-5, -0.9, 6.6], r: 1.1, color: VIOLET, part: 'hub', name: 'Hub API'},
+    kafka: {shape: 'kafka', p: [0, 2.1, 0], r: 2.6, color: VIOLET, part: 'kafka', name: 'Kafka', big: true},
+    hl7: {shape: 'flask', p: [-4, -1.3, 0.6], r: .72, color: VIOLET, part: 'topics', name: 'Lab results', steady: true},
+    eligibility: {shape: 'card', p: [-0.6, -1.3, 4.2], r: .72, color: TEAL, part: 'topics', name: 'Eligibility', steady: true},
+    claims: {shape: 'claim', p: [5.3, -1.3, -2.6], r: .72, color: AMBER, part: 'topics', name: 'Claims', steady: true},
+    airflow: {shape: 'airflow', p: [8, 0.1, 3.2], r: 1.25, color: VIOLET, part: 'airflow', name: 'Airflow'},
+    dbt: {shape: 'dbt', p: [5.8, -1.3, 7.6], r: 1.05, color: VIOLET, part: 'dbt', name: 'dbt'},
+    hubdb: {shape: 'drum', p: [0, -1.4, 11.6], r: 1.15, color: VIOLET, part: 'databases', name: 'Data hub’s Postgres'},
+    agent: {shape: 'robot', p: [-5.4, 3.2, -8.4], r: 1, color: AMBER, part: 'agent', name: 'Agent API'},
+    temporal: {shape: 'temporal', p: [0, 4.9, -9.6], r: 1.4, color: AMBER, part: 'temporal', name: 'Temporal'},
+    worker: {shape: 'gear', p: [6, 3.4, -8], r: 1.1, color: AMBER, part: 'worker', name: 'Worker'},
+    casesdb: {shape: 'drum', p: [4.4, 6.6, -13], r: 1.1, color: AMBER, part: 'databases', name: 'Temporal’s Postgres'},
+    bedrock: {shape: 'bedrock', p: [13.6, 4, -10.4], r: 1.25, color: AMBER, part: 'bedrock', name: 'Bedrock'},
+    next1: {shape: 'future', room: 1.9, p: [11.2, 2.2, -5.4], r: .8, color: INK, part: 'future', name: 'Future service', tag: 'planned'},
+    next2: {shape: 'future', room: 1.9, p: [12.2, 0.5, -0.6], r: .8, color: INK, part: 'future', name: 'Future service', tag: 'planned'},
+    next3: {shape: 'future', room: 1.9, p: [11.6, -1.2, 4.2], r: .8, color: INK, part: 'future', name: 'Future service', tag: 'planned'},
+    helm: {shape: 'helm', p: [-7.6, -2.2, 9.6], r: 1, color: TEAL, part: 'cluster', name: 'Kubernetes (EKS)'},
+    network: {sign: true, p: [6.4, -3.6, 11.6], r: .3, color: INK, part: 'network', name: 'AWS private network'},
+    terraform: {shape: 'terraform', p: [13.8, -1.8, 8.4], r: 1.1, color: VIOLET, part: 'terraform', name: 'Terraform'},
+    registry: {shape: 'freight', p: [16.6, -1.6, 4.8], r: .8, color: TEAL, part: 'registry', name: 'Image registry'},
+    secrets: {shape: 'padlock', p: [17.6, -1, 1], r: .8, color: TEAL, part: 'secrets', name: 'Secrets'},
+    logs: {shape: 'audit', p: [17.4, -0.2, -3], r: .75, color: TEAL, part: 'logs', name: 'Audit log'}
+  },
+  links: {
+    'browser>edge': {dash: 9}, 'edge>bucket': {dash: 9}, 'edge>balancer': {dash: 8},
+    'balancer>chat': {color: TEAL, bend: [0, .9, 0]}, 'balancer>data': {color: TEAL, bend: [0, -.3, .5]}, 'chat>data': {color: TEAL, bend: [.6, .3, 0]}, 'data>mongo': {color: TEAL, bend: [.4, 0, .3]},
+    'data>agent': {color: AMBER, bend: [0, 1, -.8]}, 'agent>temporal': {color: AMBER, bend: [0, .5, -.4]}, 'temporal>worker': {color: AMBER, bend: [0, .5, -.4]}, 'temporal>casesdb': {color: AMBER, bend: [0, .4, 0]},
+    'worker>bedrock': {color: AMBER, bend: [0, 1.2, 0]}, 'worker>data': {color: AMBER, dash: 22, bend: [0, 4.4, 1]},
+    'data>hub': {color: VIOLET, bend: [-.2, 0, 1]}, 'hub>kafka': {color: VIOLET, bend: [0, .6, 0]}, 'kafka>airflow': {color: VIOLET, bend: [0, .7, 0]},
+    'hub>hubdb': {color: VIOLET, bend: [-.6, -.2, 1.4]}, 'airflow>dbt': {color: VIOLET, bend: [.8, 0, .4]}, 'dbt>hubdb': {color: VIOLET, bend: [.4, -.2, 1.2]}, 'airflow>hubdb': {color: VIOLET, bend: [-1.6, -.3, 1.4]},
+    'kafka>next1': {dash: 14, bend: [0, 1, 0], planned: true}, 'kafka>next2': {dash: 14, bend: [0, .9, 0], planned: true}, 'next3>kafka': {dash: 14, bend: [0, 1.4, 1], planned: true},
+    'terraform>registry': {dash: 6, faint: true}
+  },
+  parts: {
+    kafka: {
+      title: 'Kafka', kicker: 'The hub', hint: 'Services publish here, and others subscribe',
+      text: ['Every record from outside passes through here. The Hub API publishes it to a topic, and Airflow picks it up from there. Neither has to know about the other.', 'So another service could publish or subscribe without a change to the ones that are here.'],
+      facts: [['Publisher today', 'The Hub API'], ['Subscriber today', 'Airflow'], ['If a step crashes', 'The message is read again, and the record isn’t loaded twice'], ['Brokers', 'One']],
+      path: [['hub', 'kafka', 'airflow']], also: ['hl7', 'eligibility', 'claims'], frame: ['kafka', 'hub', 'airflow'],
+      demo: {
+        title: 'Follow a lab file', frame: ['data', 'hub', 'kafka', 'airflow'],
+        steps: [
+          {button: 'Send a file', say: 'The Data API passes on a file of made-up lab messages. Only it may call the Hub API.', frame: ['data', 'hub', 'mongo'], run: ['data', 'hub']},
+          {button: 'Store it first', say: 'The Hub API cuts the file into records and stores each one in Postgres, so nothing that it accepted gets lost.', frame: ['hub', 'hubdb'], run: ['hub', 'hubdb'], burst: 3},
+          {button: 'Publish it', say: 'Then each record is published to the topic for lab results.', frame: ['hub', 'kafka', 'hl7', 'eligibility', 'claims'], run: ['hub', 'kafka'], burst: 3},
+          {button: 'Pick it up', say: 'New messages start an Airflow run: consume, validate, map to FHIR, load.', frame: ['kafka', 'airflow', 'eligibility', 'claims'], run: ['kafka', 'airflow'], burst: 3},
+          {button: 'Load and test it', say: 'What passes is loaded into Postgres, and dbt tests the records against each other. A person fixes what fails, and replays it.', frame: ['airflow', 'dbt', 'hubdb'], runs: [['airflow', 'hubdb'], ['airflow', 'dbt', 'hubdb']]}
+        ]
+      }
+    },
+    topics: {
+      title: 'Three topics', kicker: 'Kafka', hint: 'Lab results, eligibility and claims', at: 'eligibility', frame: ['hl7', 'eligibility', 'claims', 'kafka'],
+      text: ['Each kind of health data has a topic of its own, drawn as a ring around Kafka. Messages wait there in order until a subscriber reads them.', 'All of the data is synthetic.'],
+      facts: [['Lab results', 'HL7 v2 messages'], ['Eligibility', 'CSV files that say who is covered'], ['Claims', 'X12-style claims, a part of the 837P format']],
+      path: [['hub', 'kafka', 'airflow']]
+    },
+    future: {
+      title: 'Future services', kicker: 'Planned, not built', hint: 'Room for more publishers and subscribers', at: 'next2', frame: ['kafka', 'next1', 'next2', 'next3'],
+      text: ['These don’t exist yet. They mark where CarePath is meant to grow: new services that publish to Kafka or subscribe to it.', 'Today there is one publisher and one subscriber.'],
+      facts: [['Status', 'Planned. Nothing here is built'], ['Why it would be easy', 'A new subscriber reads the same messages, and the Hub API stays as it is']],
+      path: [['kafka', 'next1'], ['kafka', 'next2'], ['next3', 'kafka']],
+      demo: {
+        title: 'Add a future service', frame: ['kafka', 'hub', 'airflow', 'next1', 'next3'],
+        steps: [
+          {button: 'Today', say: 'One publisher and one subscriber: the Hub API sends, and Airflow reads.', frame: ['hub', 'kafka', 'airflow'], run: ['hub', 'kafka', 'airflow'], burst: 2},
+          {button: 'A second subscriber', say: 'A new service would read the same messages at its own pace. Nothing changes for the Hub API or Airflow.', join: true, runs: [['hub', 'kafka', 'airflow'], ['hub', 'kafka', 'next1']]},
+          {button: 'A second publisher', say: 'Another could publish messages of its own, for whichever services want them.', join: true, runs: [['next3', 'kafka', 'airflow'], ['next3', 'kafka', 'next1'], ['next3', 'kafka', 'next2']]}
+        ]
+      }
+    },
+    hub: {
+      title: 'Hub API', kicker: 'Data hub', hint: 'Takes files in and publishes records', frame: ['hub', 'kafka', 'hubdb'],
+      text: ['Takes in three kinds of health data and cuts each file into records.', 'It stores every record in Postgres first and publishes it to Kafka second, so nothing that it accepted gets lost.'],
+      facts: [['Called by', 'The Data API only'], ['Rejected records', 'A person can fix and replay them, with the old text kept']],
+      path: [['data', 'hub', 'kafka'], ['hub', 'hubdb']]
+    },
+    airflow: {
+      title: 'Airflow', kicker: 'Data hub', hint: 'Consume, validate, map, load',
+      text: ['New messages start a run with four steps: consume, validate, map to FHIR, load.', 'A record that fails a check waits for a person, with the reason. Each step can safely run twice.'],
+      facts: [['Pipelines', 'One for each topic, and one that checks what was loaded'], ['Format', 'FHIR R4, in Postgres']],
+      path: [['kafka', 'airflow', 'dbt'], ['airflow', 'hubdb']]
+    },
+    dbt: {
+      title: 'dbt', kicker: 'Data hub', hint: 'Tests what was loaded',
+      text: ['Builds typed tables from the FHIR data and tests the rules that span records, such as “every claim has a known patient”.', 'A record that breaks one is taken out again and rejected with the reason.'],
+      facts: [['Rules about one record', 'In Python, before loading'], ['Rules between records', 'In dbt, after loading']],
+      path: [['airflow', 'dbt', 'hubdb']]
+    },
+    data: {
+      title: 'Data API', kicker: 'App', hint: 'The only door to the record and the agents',
+      text: ['Holds the record, the sign-in and the access checks. It’s the only service that may call the Agent API and the Hub API.', 'The agent’s worker comes back here too: its tools are calls to this API, each with a signed pass.'],
+      facts: [['Built with', 'Python and FastAPI'], ['Opens the way to', 'MongoDB, the agents and the data hub']],
+      path: [['balancer', 'data', 'mongo'], ['chat', 'data'], ['data', 'agent', 'temporal'], ['data', 'hub', 'kafka'], ['worker', 'data']]
+    },
+    chat: {
+      title: 'Chat API', kicker: 'App', hint: 'Answers questions about a record',
+      text: ['Answers a patient’s questions from their own record.', 'It asks the Data API for what it needs, and can’t reach the database, the agents or Temporal.'],
+      facts: [['Built with', 'Python and FastAPI'], ['Gets data from', 'The Data API only']],
+      path: [['balancer', 'chat', 'data', 'mongo', 'data', 'chat', 'balancer']]
+    },
+    mongo: {
+      title: 'MongoDB', kicker: 'App', hint: 'The patient records, all synthetic',
+      text: ['Holds the FHIR record, lab messages and chat history as documents. It runs inside the cluster.', 'A network policy decides which services may connect.'],
+      facts: [['Reached by', 'The Data API'], ['Patients', 'All made up']],
+      path: [['chat', 'data', 'mongo', 'data']]
+    },
+    agent: {
+      title: 'Agent API', kicker: 'Agents', hint: 'Starts cases and passes on decisions',
+      text: ['Starts a case as a Temporal workflow, and passes on a person’s decision.', 'It has the same API as the agent service on Cloud Run, so the app doesn’t need to know which one it has.'],
+      facts: [['Called by', 'The Data API only'], ['Public', 'No, it’s internal']],
+      path: [['data', 'agent', 'temporal']]
+    },
+    temporal: {
+      title: 'Temporal', kicker: 'Agents that can wait', hint: 'Remembers every step of a case',
+      text: ['Runs one workflow for each case: ask the model, apply the rules, use a tool, repeat. Every step is saved in Postgres.', 'A step that needs a person waits inside the workflow, for as long as the case’s time limit allows.'],
+      facts: [['An approval', 'Names one exact action. A second one changes nothing'], ['If a worker stops', 'The case stays where it is, and carries on when one is back']],
+      path: [['data', 'agent', 'temporal', 'worker', 'bedrock', 'worker', 'data'], ['temporal', 'casesdb']],
+      demo: {
+        title: 'Follow a clinic case', frame: ['agent', 'temporal', 'worker', 'casesdb'],
+        steps: [
+          {button: 'Start a case', say: 'A lab result was rejected. Staff ask the agent to look into it, and the case starts as a Temporal workflow.', frame: ['data', 'agent', 'temporal'], run: ['data', 'agent', 'temporal', 'casesdb']},
+          {button: 'Let the agent look', say: 'A worker takes the next step. It asks the model on Bedrock, then reads the lab’s message through the Data API with a signed pass.', frame: ['temporal', 'worker', 'bedrock', 'data'], run: ['temporal', 'worker', 'bedrock', 'worker', 'data']},
+          {button: 'Ask for approval', say: 'The agent has a fix. Changing the record needs a person’s yes, so the case waits inside Temporal.', run: ['worker', 'temporal'], hold: 'temporal'},
+          {button: 'Take the worker away', say: 'No worker is running now. The case still waits, with every step kept in Postgres.', run: ['temporal', 'casesdb'], hold: 'temporal', lose: 'worker'},
+          {button: 'Approve the fix', say: 'The approval arrives while nothing can act on it. Temporal keeps that too.', frame: ['data', 'agent', 'temporal', 'worker'], run: ['data', 'agent', 'temporal'], hold: 'temporal', lose: 'worker'},
+          {button: 'Bring a worker back', say: 'A worker carries on from the same step and makes the approved change, once. The record is checked before the case counts as fixed.', frame: ['temporal', 'worker', 'data', 'mongo'], run: ['temporal', 'worker', 'data', 'mongo']}
+        ]
+      }
+    },
+    worker: {
+      title: 'Worker', kicker: 'Agents', hint: 'The only one that may call the model',
+      text: ['Does the steps: asks the model, applies the rules, and uses the Data API’s tools with short-lived signed passes.', 'The rules run in code, outside the model. “Fixed” is accepted only after the record is checked.'],
+      facts: [['Access to the model', 'A role of its own, for one model'], ['Stored AWS keys', 'None']],
+      path: [['temporal', 'worker', 'bedrock', 'worker', 'data', 'worker', 'temporal']]
+    },
+    bedrock: {
+      title: 'Amazon Bedrock', kicker: 'The agent’s model', hint: 'Reads the case and picks the next step',
+      text: ['Amazon’s hosted models, outside the cluster. The one in use here is Amazon Nova 2 Lite.', 'It picks the next tool. The worker decides whether the rules allow it.'],
+      facts: [['Called by', 'The worker only']],
+      path: [['worker', 'bedrock', 'worker']]
+    },
+    databases: {
+      title: 'Two Postgres databases', kicker: 'On Amazon RDS', hint: 'One for Temporal, one for the data hub', at: 'hubdb',
+      text: ['They’re separate on purpose. One keeps every step of Temporal’s workflows.', 'The other holds the data hub’s records and FHIR data, along with Airflow’s own tables.'],
+      facts: [['Temporal’s', 'The state of each case'], ['Data hub’s', 'Records, FHIR resources, dbt’s tables and Airflow’s tables']],
+      path: [['temporal', 'casesdb'], ['hub', 'hubdb'], ['airflow', 'hubdb'], ['dbt', 'hubdb']]
+    },
+    cluster: {
+      title: 'Kubernetes on EKS', kicker: 'What everything stands on', hint: 'Network rules and a role for each service',
+      frame: ['chat', 'mongo', 'temporal', 'worker', 'dbt', 'next2', 'helm'], also: ['chat', 'data', 'mongo', 'agent', 'temporal', 'worker', 'hub', 'kafka', 'airflow', 'dbt'],
+      text: ['The seven-sided floor is one Amazon EKS cluster. Network policies decide which services may talk to each other.', 'Each service has a role of its own and can read only its own secrets.'],
+      facts: [['Inside', 'The app, the agents and the data hub'], ['Copies', 'Mostly one of each service. It shows the way, not the scale']],
+      path: [['chat', 'data', 'mongo'], ['data', 'agent', 'temporal', 'worker'], ['data', 'hub', 'kafka', 'airflow', 'dbt']]
+    },
+    network: {
+      title: 'AWS private network', kicker: 'The dashed line', hint: 'The cluster and what stands next to it', frame: ['balancer', 'hubdb', 'casesdb', 'next2'],
+      text: ['The cluster, the load balancer and both Postgres databases sit in one private network. The load balancer and the databases have no public address.', 'The design lets visitors in through CloudFront only.'],
+      facts: [['Inside', 'The cluster, the load balancer and Postgres on RDS']],
+      path: [['balancer', 'chat', 'data'], ['balancer', 'data']], also: ['hubdb', 'casesdb', 'helm']
+    },
+    balancer: {
+      title: 'Load balancer', kicker: 'The way in', hint: 'Reaches two services and no others',
+      text: ['An internal load balancer that passes each request to the Chat API or the Data API. It can’t reach anything else.', 'The Agent API, Temporal and the data hub stay inside the cluster.'],
+      facts: [['Reaches', 'Chat API and Data API'], ['Public address', 'None']],
+      path: [['balancer', 'chat', 'data'], ['balancer', 'data']]
+    },
+    edge: {
+      title: 'CloudFront and the web page', kicker: 'Designed, not deployed', hint: 'The public entrance, on paper only', frame: ['browser', 'edge', 'bucket', 'balancer'],
+      text: ['CloudFront would be the only public address, for the page and the APIs. The page itself would sit in a private S3 bucket.', 'It’s written in Terraform but was never deployed, so its links are dashed.'],
+      facts: [['Status', 'Designed, not deployed']],
+      path: [['browser', 'edge', 'balancer'], ['edge', 'bucket']]
+    },
+    browser: {
+      title: 'Browser', kicker: 'Where a request starts', hint: 'The same page on both setups', frame: ['browser', 'edge', 'balancer'],
+      text: ['The page is the same React app here and on Google Cloud Run, where the live demo runs. Only settings differ.'],
+      facts: [['Data', 'Synthetic, all of it']],
+      path: [['browser', 'edge', 'balancer', 'data']]
+    },
+    terraform: {
+      title: 'Terraform', kicker: 'Builds all of it', hint: 'The whole setup, as code',
+      text: ['Describes the network, the cluster, the databases and every service, so that all of it can be created and taken down again.', 'Switches choose where the app, the agents and the data hub run: on AWS, or on Google Cloud Run. Only the chosen parts are made.'],
+      facts: [['Up and down', 'One command each']],
+      path: [['terraform', 'registry']]
+    },
+    registry: {
+      title: 'Image registry', kicker: 'Foundation', hint: 'A container image for each service',
+      text: ['A private registry, Amazon ECR, holds an image for each service that runs.', 'The same code runs on Cloud Run, where the live demo is.'],
+      facts: [['On AWS', 'Amazon ECR']], path: [['terraform', 'registry']]
+    },
+    secrets: {
+      title: 'Secrets', kicker: 'Foundation', hint: 'Each service reads only its own',
+      text: ['Secrets are kept in AWS Parameter Store, and out of Terraform’s state.', 'Each service’s role can read only its own.'],
+      facts: [['On AWS', 'Systems Manager Parameter Store']], path: []
+    },
+    logs: {
+      title: 'Audit log', kicker: 'Foundation', hint: 'Who asked the cluster to do what',
+      text: ['The cluster’s audit log records who asked it to do what.'],
+      facts: [['Kept', 'For 7 days']], path: []
+    }
+  },
+  story: [
+    {run: ['hub', 'kafka', 'airflow'], every: 3.6, wait: 1.6}, {run: ['data', 'hub', 'kafka'], every: 7, wait: 3}, {run: ['airflow', 'dbt', 'hubdb'], every: 6, wait: 4.4}, {run: ['airflow', 'hubdb'], every: 7, wait: 6}, {run: ['hub', 'hubdb'], every: 5.5, wait: 2.4},
+    {run: ['balancer', 'chat', 'data', 'mongo', 'data', 'chat', 'balancer'], every: 7.5, wait: 2}, {run: ['balancer', 'data', 'mongo'], every: 6, wait: 5},
+    {run: ['data', 'agent', 'temporal', 'worker', 'bedrock', 'worker', 'data'], every: 8, wait: 2.8}, {run: ['temporal', 'casesdb'], every: 4.6, wait: 5}, {run: ['terraform', 'registry'], every: 9, wait: 7}
+  ]
+};
+// Windows this narrow show another version. Here the parts only move closer together
+for (const node of Object.values(scale.nodes)) node.m = [node.p[0] * .42, node.p[1] - node.p[2] * .75, node.p[2] * .2];
+
+export const scenes = {agentic, apps, scale};

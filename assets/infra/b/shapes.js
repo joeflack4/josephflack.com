@@ -1,8 +1,8 @@
 // Wireframe shapes, about one unit in radius. A shape is a list of lines and dark bodies, with moving parts inside it.
-import {BoxGeometry, CylinderGeometry, DodecahedronGeometry, EdgesGeometry, IcosahedronGeometry, OctahedronGeometry} from './vendor/three-0.188.0.min.js';
+import {BoxGeometry, BufferAttribute, CylinderGeometry, DodecahedronGeometry, EdgesGeometry, IcosahedronGeometry, OctahedronGeometry} from './vendor/three-0.188.0.min.js';
 import {marks} from './marks.js';
 
-const TAU = Math.PI * 2;
+export const TAU = Math.PI * 2;
 
 class Shape {
   constructor() {
@@ -29,25 +29,30 @@ class Shape {
     return this.path(points, options);
   }
   ring(radius, options) { return this.arc(radius, 0, TAU, options); }
-  solid(geometry, {at = [0, 0, 0], tilt = 0, body = true, angle = 1, ...options} = {}) {
+  solid(geometry, {at = [0, 0, 0], tilt = 0, body = true, angle = 1, tone = 0, ...options} = {}) {
     if (tilt) geometry.rotateX(tilt);
     geometry.translate(...at);
     const edges = new EdgesGeometry(geometry, angle), p = edges.attributes.position.array;
     for (let i = 0; i < p.length; i += 6) this.line([p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], options);
     edges.dispose();
+    if (tone) geometry.setAttribute('aTone', new BufferAttribute(new Float32Array(geometry.attributes.position.count).fill(tone), 1));
     if (body) this.bodies.push(geometry); else geometry.dispose();
     return this;
   }
   box(w, h, d, options) { return this.solid(new BoxGeometry(w, h, d), options); }
+  body(geometry) {
+    this.bodies.push(geometry);
+    return this;
+  }
   part(shape, at, move) {
     this.parts.push({shape, at, move});
     return this;
   }
 }
 
-const accent = {accent: 1};
-const soft = {accent: 1, alpha: .5};
-const shape = () => new Shape();
+export const accent = {accent: 1};
+export const soft = {accent: 1, alpha: .5};
+export const shape = () => new Shape();
 
 function slab(w, h, z = .05) {
   return shape().box(w, h, z * 2).path([[-w / 2 + .07, -h / 2 + .07, z + .012], [w / 2 - .07, -h / 2 + .07, z + .012], [w / 2 - .07, h / 2 - .07, z + .012], [-w / 2 + .07, h / 2 - .07, z + .012]], soft, true);
@@ -56,15 +61,6 @@ function windowFrame() {
   const s = shape().box(2.3, 1.6, .1), z = .07;
   s.line([-1.15, .52, z], [1.15, .52, z], {alpha: .7});
   for (const x of [-1, -.86, -.72]) s.ring(.035, {at: [x, .66, z], steps: 8, ...accent});
-  return s;
-}
-function disks(count, r, gap, h) {
-  const s = shape();
-  for (let i = 0; i < count; i++) {
-    const y = (i - (count - 1) / 2) * gap;
-    s.solid(new CylinderGeometry(r, r, h, 40, 1), {at: [0, y, 0], angle: 30});
-    s.arc(r + .01, .15, 1.1, {plane: 'y', at: [0, y, 0], steps: 14, accent: 1, width: 1.4});
-  }
   return s;
 }
 function tiles(count, w, h, gap) {
@@ -84,16 +80,15 @@ function plate(points, depth, {ribs = 1, ...options} = {}) {
   points.forEach((_, i) => { if (i % ribs === 0) s.line(front[i], back[i], {...options, alpha: .4}); });
   return s;
 }
-// A logo, inside a ring unless `bare`
-function coin(name, {scale = .62, bare = false, depth = .12, ribs = 1} = {}) {
+// A logo on a coin
+function coin(name, scale = .62) {
   const s = shape();
   for (const line of marks[name]) {
     const points = [];
-    for (let i = 0; i < line.length; i += 2) points.push([line[i] / 120 * scale, line[i + 1] / 120 * scale]);
-    if (bare) s.part(plate(points, depth, {accent: 1, ribs}), [0, 0, 0]);
-    else s.path(points.map(([x, y]) => [x, y, .08]), {accent: 1});
+    for (let i = 0; i < line.length; i += 2) points.push([line[i] / 1200 * scale, line[i + 1] / 1200 * scale]);
+    s.path(points.map(([x, y]) => [x, y, .08]), {accent: 1});
   }
-  if (!bare) s.solid(new CylinderGeometry(1, 1, .12, 40), {tilt: Math.PI / 2, angle: 30});
+  s.solid(new CylinderGeometry(1, 1, .12, 40), {tilt: Math.PI / 2, angle: 30});
   return s;
 }
 const spin = (rate, axis = 'y') => (object, t) => { object.rotation[axis] = t * rate; };
@@ -146,8 +141,6 @@ export const shapes = {
   bot() { return shape().solid(new OctahedronGeometry(1, 0), {accent: 1}); },
   claude() { return coin('claude'); },
   openai() { return coin('openai'); },
-  actions() { return coin('actions', {scale: 1.05, bare: true, ribs: 5}); },
-  terraform() { return shape().part(coin('terraform', {scale: 1.1, bare: true, depth: .42}), [0, 0, 0], (o, t) => { o.rotation.y = Math.sin(t * .4) * .25; }); },
   calendar() {
     const s = shape().box(1.7, 1.55, .22).line([-.85, .38, .12], [.85, .38, .12], {alpha: .8});
     for (const x of [-.45, .45]) s.box(.1, .32, .1, {at: [x, .8, .06]});
@@ -265,7 +258,6 @@ export const shapes = {
     return s;
   },
   server() { return tiles(3, 1.35, .36, .5); },
-  store() { return disks(3, .72, .5, .36); },
   // A MultiPaaS node: a crystal behind six rules
   crystal() {
     const gem = shape().solid(new CylinderGeometry(0, .85, 1.05, 6), {at: [0, .53, 0]}).solid(new CylinderGeometry(.85, 0, 1.05, 6), {at: [0, -.53, 0]});
@@ -294,22 +286,6 @@ export const shapes = {
     return s.part(pointer, [0, 0, 0], (o, t) => {
       const step = Math.floor(t / 1.6), ease = Math.min(1, (t / 1.6 - step) * 4), pick = n => (Math.floor(Math.abs(Math.sin(n * 12.9)) * 3) / 3) * TAU + .5;
       o.rotation.y = -(pick(step - 1) + (pick(step) - pick(step - 1)) * ease * ease * (3 - 2 * ease));
-    });
-  },
-  // A language model: a ball of linked points
-  neurons() {
-    const n = 64, points = [], ball = shape(), used = new Set();
-    for (let i = 0; i < n; i++) {
-      const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-      points.push([Math.cos(a) * r, y, Math.sin(a) * r]);
-    }
-    points.forEach((p, i) => points.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), j]).sort((a, b) => a[0] - b[0]).slice(1, 5).forEach(([, j]) => {
-      const key = Math.min(i, j) * 100 + Math.max(i, j);
-      if (!used.has(key)) { used.add(key); ball.line(p, points[j], {alpha: .6, accent: (i + j) % 3 ? 0 : 1}); }
-    }));
-    return shape().part(ball, [0, 0, 0], (o, t) => o.rotation.set(.3, t * .12, 0)).part(shape().solid(new IcosahedronGeometry(.42, 0), {accent: 1, width: 1.3}), [0, 0, 0], (o, t) => {
-      o.rotation.set(t * .4, -t * .5, 0);
-      o.scale.setScalar(1 + Math.sin(t * 1.7) * .12);
     });
   },
 };
