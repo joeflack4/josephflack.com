@@ -8,7 +8,7 @@ const PLAY = '<svg class="play" viewBox="0 0 10 11" aria-hidden="true"><path d="
 const ICONS = {close: icon('M4 4l8 8M12 4l-8 8'), back: icon('M10 3L5 8l5 5'), next: icon('M6 3l5 5-5 5')};
 
 // How far a shape goes beyond its radius, so that its name clears it
-const REACH = {mind: 1.4, planner: 1.12, laptop: .8, charts: .92, pulse: .92, voxels: .92, pages: 1.25, neurons: 1.05, gauge: .95};
+const REACH = {mind: 1.4, planner: 1.12, charts: .92, pulse: .92, voxels: .92, pages: 1.25, neurons: 1.05, gauge: .95};
 
 function make(tag, className, parent) {
   const element = document.createElement(tag);
@@ -31,8 +31,6 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
   const panel = make('div', 'panel', root);
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'infra-b-title');
-  const spoken = make('p', 'sr', root);
-  spoken.setAttribute('aria-live', 'polite');
   container.append(root);
 
   const events = new AbortController(), on = (target, name, run, options) => target.addEventListener(name, run, {signal: events.signal, ...options});
@@ -63,16 +61,16 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
     buttons = [];
     for (const partId of order) {
       const part = data().parts[partId], item = make('li', '', spots);
-      const nodes = Object.entries(data().nodes).filter(([, node]) => node.part === partId);
+      const nodes = Object.entries(data().nodes).filter(([, node]) => node.part === partId && node.name);
       const main = part.at || nodes[0]?.[0];
       nodes.sort(([a], [b]) => (b === main) - (a === main));
       for (const [nodeId, node] of nodes) {
-        const button = make('button', `spot${node.big ? ' big' : ''}${node.up ? ' above' : ''}`, item);
+        const button = make('button', `spot${node.big ? ' big' : ''}${node.zone ? ' title' : ''}${node.beside ? ' beside' : ''}`, item);
         button.type = 'button';
         button.dataset.color = node.color || 'teal';
         const label = make('span', 'label', button);
         const name = make('span', 'name', label);
-        name.textContent = node.short || node.name;
+        name.textContent = node.name;
         if (node.tag) make('em', '', label).textContent = node.tag;
         make('span', 'hint', label).textContent = part.hint;
         const first = nodeId === main;
@@ -83,12 +81,12 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
           button.tabIndex = -1;
           button.setAttribute('aria-hidden', 'true');
         }
-        on(button, 'click', event => { if (!dragged) show(partId, nodeId, event.detail === 0); });
+        on(button, 'click', () => { if (!dragged) show(partId, nodeId); });
         on(button, 'pointerenter', event => { if (event.pointerType === 'mouse' && !drag) hover(partId, button); });
         on(button, 'pointerleave', () => hover(null));
         on(button, 'focus', () => { if (button.matches(':focus-visible')) hover(partId, button); });
         on(button, 'blur', () => hover(null));
-        buttons.push({button, name, partId, nodeId, node, first, hidden: false});
+        buttons.push({button, name, partId, nodeId, node, first});
       }
     }
     for (const {on: link, at, text} of data().tag || []) {
@@ -109,7 +107,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
     dirty = true;
   }
 
-  function show(partId, nodeId, byKeyboard) {
+  function show(partId, nodeId) {
     const part = data().parts[partId], color = data().nodes[nodeId || part.at || Object.keys(data().nodes).find(key => data().nodes[key].part === partId)]?.color || 'teal';
     if (!open) returnTo = document.activeElement;
     open = partId;
@@ -144,7 +142,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
     if (!open) return;
     const {demo} = data().parts[open], {steps} = demo;
     step++;
-    if (step >= steps.length) step = demo.loop ? 0 : -1;
+    if (step >= steps.length) step = -1;
     const box = panel.querySelector('.demo');
     box.querySelectorAll('.dots i').forEach((dot, i) => dot.classList.toggle('done', i <= step));
     if (step < 0) {
@@ -154,7 +152,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
       box.querySelector('p').textContent = steps[step].say;
       stage.play(steps[step], demo);
     }
-    const next = steps[step + 1] || (demo.loop && steps[0]);
+    const next = steps[step + 1];
     box.querySelector('.go').textContent = next ? next.button : 'Start over';
     if (phone) box.scrollIntoView({block: 'nearest', behavior: 'instant'});
     dirty = true;
@@ -163,7 +161,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
     const [w, h] = [root.clientWidth, root.clientHeight];
     stage.insets = open
       ? phone ? {left: 26, right: 26, top: 34, bottom: h * .54 + 40} : {left: 40, right: Math.min(396, w * .5), top: 50, bottom: 64}
-      : phone ? {left: 14, right: 14, top: 26, bottom: 52} : {left: 44, right: 44, top: 52, bottom: 66};
+      : phone ? {left: 14, right: 14, top: 26, bottom: 122} : {left: 44, right: 44, top: 52, bottom: 66};
   }
 
   on(panel, 'click', event => {
@@ -233,25 +231,23 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
       } else if (spot.nodeId) {
         const node = stage.nodes[spot.nodeId], picked = spot.partId === stage.active || spot.partId === stage.hovered;
         at = node.at;
-        r = spot.node.r * (REACH[spot.node.shape] || 1) * Math.max(.3, node.size);
+        r = spot.node.r * (REACH[spot.node.shape] || 1);
         if (spot.node.swarm) r *= .9;
         const near = stage.active && stage.litNodes.has(spot.nodeId);
-        const text = spot.node.short && !near ? spot.node.short : spot.node.name;
-        if (spot.name.textContent !== text && text) spot.name.textContent = text;
         const quiet = (spot.node.quiet || spot.node.minor) && !(spot.node.minor && picked) && !(near && !spot.node.quiet) && !(stage.main === spot.nodeId);
         spot.button.classList.toggle('quiet', !!quiet);
-        alpha = (stage.active ? near ? 1 : .16 : stage.hovered ? stage.hoverSet.near.has(spot.nodeId) || picked ? 1 : .35 : 1) * node.grown * Math.min(1, node.size * 1.5) * (1 - node.lost * .5);
+        alpha = (stage.active ? near ? 1 : .16 : stage.hovered ? stage.hoverSet.near.has(spot.nodeId) || picked ? 1 : .35 : 1) * node.grown * (.4 + .6 * node.shown);
       }
       const place = stage.spot(at, r), width = spot.nodeId ? Math.max(phone ? 40 : 34, place.r * 2.1) : 0;
-      if (spot.nodeId) {
+      if (spot.nodeId && !spot.node.zone) {
         const size = `${Math.round(width)}px`;
         if (spot.size !== size) element.style.width = element.style.height = spot.size = size;
       }
       const inside = place.front && place.x > -60 && place.x < w + 60 && place.y > -40 && place.y < h + 60;
-      const x = spot.nodeId ? place.x - width / 2 : place.x, y = spot.nodeId ? place.y - width / 2 : place.y;
-      element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${spot.nodeId ? '' : ' translate(-50%,-50%)'}`;
+      const boxed = spot.nodeId && !spot.node.zone, x = boxed ? place.x - width / 2 : place.x, y = boxed ? place.y - width / 2 : place.y;
+      element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${boxed ? '' : spot.tag ? ' translate(-50%,-50%)' : ' translateY(-115%)'}`;
       element.style.opacity = inside ? alpha.toFixed(2) : 0;
-      if (spot.nodeId && inside) {
+      if (boxed && inside && !spot.node.beside) {
         // Keep names inside the frame
         if (spot.measured !== spot.name.textContent + phone) {
           spot.measured = spot.name.textContent + phone;
