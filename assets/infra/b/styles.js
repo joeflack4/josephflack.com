@@ -14,9 +14,14 @@ export const css = `
 .infra-b .spot{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;color:inherit;font:600 13px/1.2 inherit;font-family:inherit;border-radius:50%;cursor:pointer;opacity:0;transition:opacity .35s;outline:none;-webkit-tap-highlight-color:transparent}
 .infra-b .spot::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--tint);opacity:0;transform:scale(1.25);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .infra-b .spot:focus-visible::before{opacity:1;transform:none;border-width:2px;box-shadow:0 0 0 4px #0c131e,0 0 22px var(--tint)}
-.infra-b .label{position:absolute;left:calc(50% + var(--shift,0px));top:100%;transform:translate(-50%,-2px);display:block;white-space:nowrap;text-align:center;font-size:13px;font-weight:600;letter-spacing:.005em;color:var(--ink);text-shadow:0 0 4px #0c131e,0 0 8px #0c131e,0 0 14px #0c131e,0 1px 2px #0c131e;transition:color .2s,opacity .3s}
-.infra-b .spot.above .label{top:auto;bottom:100%;transform:translate(-50%,2px)}
-.infra-b .spot.big .label{font-size:16px;font-weight:700}
+.infra-b .label{position:absolute;left:calc(50% + var(--shift,0px));top:100%;transform:translate(-50%,-2px);display:block;white-space:nowrap;text-align:center;font-size:14.5px;font-weight:600;letter-spacing:.005em;color:var(--ink);text-shadow:0 0 4px #0c131e,0 0 8px #0c131e,0 0 14px #0c131e,0 1px 2px #0c131e;transition:color .2s,opacity .3s}
+.infra-b .spot.beside .label{left:100%;top:50%;transform:translate(3px,-50%);text-align:left}
+.infra-b .spot.beside .hint{position:absolute;left:0;top:100%}
+.infra-b .spot.title{border-radius:8px;padding:4px 8px}
+.infra-b .spot.title .label{position:static;transform:none;text-align:left;font:600 12px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tint)}
+.infra-b .spot.title .hint{position:absolute;left:100%;top:0;padding:4px 0 0 4px;text-transform:none;letter-spacing:0;font-family:ui-sans-serif,system-ui,sans-serif}
+.infra-b .label .name{font:inherit;letter-spacing:inherit}   /* The site has a .name of its own */
+.infra-b .spot.big .label{font-size:17px;font-weight:700}
 .infra-b .label em{display:block;margin-top:2px;font:400 11px/1.2 var(--mono);color:var(--muted);letter-spacing:.02em}
 .infra-b .hint{display:block;max-height:0;overflow:hidden;opacity:0;font-size:12.5px;font-weight:400;color:#c9d6e1;transform:translateY(-3px);transition:opacity .2s,transform .25s,max-height .25s}
 .infra-b .spot.hot .label{color:var(--tint)}
@@ -40,6 +45,8 @@ export const css = `
 .infra-b .kicker{margin:0 34px 6px 0;font:600 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tint)}
 .infra-b .panel h3{margin:0 24px 10px 0;font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--ink);outline:none}
 .infra-b .panel p{margin:0 0 9px;font-size:14px;line-height:1.55;color:#d5e0e9}
+.infra-b .panel a{color:var(--teal);text-underline-offset:2px}
+.infra-b .panel code{font:.92em var(--mono);color:var(--ink)}
 .infra-b .panel dl{margin:14px 0 0;border-top:1px solid rgba(164,183,200,.16)}
 .infra-b .panel dl div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid rgba(164,183,200,.16)}
 .infra-b .panel dt{font-size:12.5px;line-height:1.45;color:var(--muted)}

@@ -1,6 +1,6 @@
 // Draws one system and moves the camera, the light and the signals. main.js puts the buttons and panels on top.
 import {
-  BufferAttribute, BufferGeometry, ColorManagement, Group, LinearSRGBColorSpace, Mesh, PerspectiveCamera, Points, Scene, Vector3, WebGLRenderer
+  BoxGeometry, BufferAttribute, BufferGeometry, ColorManagement, Group, LinearSRGBColorSpace, Mesh, PerspectiveCamera, Points, Scene, Vector3, WebGLRenderer
 } from './vendor/three-0.188.0.min.js';
 import {Lines, look, sharedUniforms, skyMaterial, starMaterial} from './gl.js';
 import {shapes} from './shapes.js';
@@ -11,7 +11,7 @@ const COLORS = {ink: [.87, .93, .97], teal: [.376, .878, .851], amber: [1, .769,
 const FAINT = [.36, .5, .58];
 const FOV = 32, HALF = Math.tan(FOV * Math.PI / 360);
 // Shapes with many lines close together need less glow each
-const DENSE = {mind: .3, neurons: .4};
+const DENSE = {actions: .35, claude: .4, openai: .4, books: .6, mind: .3, neurons: .4};
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const toward = (value, goal, rate, dt) => goal + (value - goal) * Math.exp(-rate * dt);
@@ -62,7 +62,6 @@ export class Stage {
     this.lean = {yaw: 0, pitch: 0};
     this.turn = 0;
     this.rig = {};   // name: [value, speed, goal]
-    this.veil = 0;
     this.scratch = new Vector3();
     this.addSky();
   }
@@ -114,6 +113,7 @@ export class Stage {
     for (const [nodeId, def] of Object.entries(scene.nodes)) this.addNode(nodeId, def, order.indexOf(nodeId));
     for (const [linkId, def] of Object.entries(scene.links)) this.addLink(...linkId.split('>'), def);
     this.addGround(scene);
+    this.addBlock(scene.block);
     this.story = scene.story.map(({run, every, wait}) => ({run, every, next: this.time + wait}));
     this.goHome(true);
   }
@@ -124,30 +124,47 @@ export class Stage {
     const tint = COLORS[def.color || 'teal'], material = look(this.shared, tint);
     const node = this.nodes[id] = {
       id, def, tint, material, at: new Vector3(...this.place(def)), home: new Vector3(...this.place(def)), moving: [], bots: [],
-      size: 1, dim: 0, glow: 0, flash: 0, lost: 0, delay: .15 + index * .1, grown: 0, seed: index * 1.7
+      dim: 0, glow: 0, flash: 0, delay: .15 + index * .1, grown: 0, shown: 1, seed: index * 1.7
     };
-    const ring = this.scene.ring;
-    if (ring?.node === id) {
-      const [cx, , cz] = this.phone ? ring.phoneCenter : ring.center;
-      node.home.copy(this.ringPoint(Math.atan2(node.home.z - cz, node.home.x - cx)));
-      node.at.copy(node.home);
-    }
     node.group = new Group();
     this.trash.push(material);
+    if (def.zone) this.addZone(node, material);
     if (def.swarm) {
       for (let i = 0; i < def.swarm; i++) {
         const {group} = buildShape(shapes.bot(), tint, material, this.trash, false);
         node.bots.push({group, at: new Vector3()});
         this.root.add(group);
       }
-    } else {
+    } else if (def.shape) {
       const built = buildShape(shapes[def.shape](), tint, material, this.trash);
       node.moving = built.moving;
-      node.body = built.group;
       node.group.add(built.group);
-      if (def.off) { material.uniforms.uAlpha.value = .8; }
     }
     this.root.add(node.group);
+  }
+
+  // A dashed area that holds other parts. The node itself is only its name, at the top left corner
+  addZone({group}, material) {
+    const {size: [w, h, d], at: [x, y, z]} = this.phone ? this.scene.zone.phone : this.scene.zone, lines = new Lines(800), {x: ox, y: oy, z: oz} = this.scratch.copy(this.nodes[this.scene.zone.node].at);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]], point = ([u, v], side) => [x + u * w / 2 - ox, y + v * h / 2 - oy, z + side * d / 2 - oz];
+    const dashes = (a, b, alpha) => {
+      const n = Math.max(1, Math.round(Math.hypot(...a.map((v, i) => b[i] - v)) / .34)), at = k => a.map((v, i) => v + (b[i] - v) * k / n);
+      for (let i = 0; i < n; i++) lines.add(...at(i + .2), ...at(i + .8), COLORS.violet, alpha, 1.2);
+    };
+    corners.forEach((corner, i) => {
+      dashes(point(corner, 1), point(corners[(i + 1) % 4], 1), .95);
+      dashes(point(corner, -1), point(corners[(i + 1) % 4], -1), .4);
+      dashes(point(corner, -1), point(corner, 1), .4);
+    });
+    lines.commit();
+    const pane = new BoxGeometry(w, h, .01), glass = look(this.shared, COLORS.violet), sheet = new Mesh(pane, glass.fill);
+    pane.translate(x - ox, y - oy, z - d / 2 - oz);
+    glass.fill.depthWrite = false;
+    glass.uniforms.uDim.value = .4;
+    glass.uniforms.uGlow.value = .35;
+    sheet.renderOrder = .5;
+    this.trash.push(lines.geometry, pane, glass);
+    group.add(lines.mesh(material.line, 2), sheet);
   }
 
   addLink(from, to, def) {
@@ -183,27 +200,12 @@ export class Stage {
 
   findLink(a, b) { return this.links[`${a}>${b}`] || this.links[`${b}>${a}`]; }
 
-  ringPoint(angle, out = new Vector3()) {
-    const ring = this.scene.ring, r = this.phone ? ring.phoneRadius : ring.radius, [x, y, z] = this.phone ? ring.phoneCenter : ring.center;
-    const u = Math.cos(angle) * r, v = Math.sin(angle) * r;
-    return out.set(x + u, y - v * Math.sin(ring.tilt * (this.phone ? 2.4 : 4)) , z + v * Math.cos(ring.tilt * (this.phone ? 2.4 : 4)));
-  }
-
-  // What each system stands on: Mission Control's ring, the app disc, or the blueprint floor
-  addGround({ring, disc}) {
+  // The disc under the apps
+  addGround({disc}) {
     this.ground = look(this.shared, COLORS.teal);
     this.trash.push(this.ground);
-    const lines = new Lines(1400), p = new Vector3(), q = new Vector3();
+    const lines = new Lines(600);
     this.floorY = null;
-    if (ring) {
-      for (let i = 0; i < 180; i++) {
-        this.ringPoint(i / 180 * TAU, p); this.ringPoint((i + 1) / 180 * TAU, q);
-        lines.add(p.x, p.y, p.z, q.x, q.y, q.z, FAINT, .75, .9);
-        if (i % 3) continue;
-        const tall = i % 15 ? .12 : .34;
-        lines.add(p.x, p.y - tall, p.z, p.x, p.y + tall, p.z, i % 15 ? FAINT : COLORS.teal, .8, .9);
-      }
-    }
     if (disc && !this.phone) {
       this.floorY = disc.y;
       disc.radii.forEach((r, k) => {
@@ -222,6 +224,120 @@ export class Stage {
     lines.commit();
     this.trash.push(lines.geometry);
     this.root.add(lines.mesh(this.ground.line, 1));
+  }
+
+  // The block that stands for three devices. Each has a frame with its own tab, and the same system inside: drawn in full
+  // in the front one, and as an outline in the two behind it
+  addBlock(block) {
+    this.block = null;
+    if (!block) return;
+    const {size: [w, h, d], at: [x, y], gap, inside, tab} = this.phone ? block.phone : block, inner = new Set(block.inside);
+    const echo = new Lines(900), hex = (node, r, color, sides) => {
+      for (let i = 0; i < sides; i++) {
+        const a = (i + .5) / sides * TAU, b = (i + 1.5) / sides * TAU, p = node.home;
+        echo.add(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, p.z, p.x + Math.cos(b) * r, p.y + Math.sin(b) * r, p.z, color, .9, .9);
+      }
+    };
+    for (const id of block.inside) {
+      const node = this.nodes[id], {def} = node;
+      if (!def.swarm) hex(node, def.r, node.tint, 6);
+      else for (let i = 0; i < def.swarm; i++) {
+        const p = new Vector3(node.home.x + def.r * .35, node.home.y + (i - (def.swarm - 1) / 2) * def.r * .6, node.home.z), from = this.nodes[def.from].home;
+        hex({home: p}, def.r * .2, node.tint, 4);
+        echo.add(from.x + this.nodes[def.from].def.r, from.y, from.z, p.x - def.r * .2, p.y, p.z, node.tint, .6, .8);
+      }
+    }
+    for (const link of Object.values(this.links)) if (inner.has(link.from.id) && inner.has(link.to.id) && !link.def.bare) {
+      for (let i = 0; i < 48; i += 2) echo.add(...link.points.slice(i * 3, i * 3 + 3), ...link.points.slice(i * 3 + 6, i * 3 + 9), COLORS.teal, .6, .8);
+    }
+    echo.commit();
+    this.trash.push(echo.geometry);
+    const pane = new BoxGeometry(w, h, .01);
+    this.trash.push(pane);
+    const left = x - w / 2, right = x + w / 2, top = y + h / 2, bottom = y - h / 2;
+    this.block = {gap, inner, box: {left, right, top, bottom, d}, sweep: 0};
+    this.block.frames = block.devices.map((id, slot) => {
+      const node = this.nodes[id], frame = new Lines(400), edge = (a, b, alpha = 1, width = 1.2) => frame.add(...a, ...b, COLORS.teal, alpha, width);
+      const c = .5, tl = node.home.x - tab[0], tr = node.home.x + tab[1], th = top + tab[2];
+      for (const [z, alpha, width] of [[d / 2, 1, 1.4], [-d / 2, .4, .9]]) {
+        // The outline, with cut corners and a folder tab in the top edge
+        const line = [[left, bottom + c], [left, top - c], [left + c, top], [tl - .3, top], [tl, th], [tr, th], [tr + .3, top], [right - c, top], [right, top - c], [right, bottom + c], [right - c, bottom], [left + c, bottom]];
+        line.forEach((p, i) => edge([...p, z], [...line[(i + 1) % line.length], z], alpha, width));
+      }
+      for (const [u, v] of [[left, bottom + c], [left, top - c], [left + c, top], [right - c, top], [right, top - c], [right, bottom + c], [right - c, bottom], [left + c, bottom], [tl, th], [tr, th]]) edge([u, v, -d / 2], [u, v, d / 2], .35, .8);
+      frame.commit();
+      const outline = look(this.shared, COLORS.teal), inside = look(this.shared, COLORS.teal), glass = look(this.shared, COLORS.teal);
+      glass.fill.depthWrite = false;
+      glass.fill.side = 0;
+      this.trash.push(frame.geometry, outline, inside, glass);
+      const group = new Group(), sheet = new Mesh(pane, glass.fill);
+      sheet.position.set(x, y, -d / 2);
+      const meshes = [sheet, echo.mesh(inside.line), frame.mesh(outline.line)];
+      group.add(...meshes);
+      this.root.add(group);
+      return {id, node, slot, z: -slot * gap, group, meshes, outline, inside, glass};
+    });
+  }
+  // Bring one device to the front. The others keep their order behind it
+  bringForward(id) {
+    const frames = this.block?.frames, chosen = frames?.find(frame => frame.id === id);
+    if (!chosen || !chosen.slot) return;
+    for (const frame of frames) if (frame.slot < chosen.slot) frame.slot++;
+    chosen.slot = 0;
+  }
+  updateBlock(t, dt, still) {
+    const {block} = this, grown = still ? 1 : ease((this.time - this.born) / 1.4);
+    const bright = !this.active || this.active === 'devices' || [...this.litNodes].some(id => block.inner.has(id)) ? 1 : .3;
+    block.bright = still ? bright : toward(block.bright ?? 0, bright, 5, dt);
+    const compare = this.active === 'devices' || this.hovered === 'devices';
+    block.compare = still ? +compare : toward(block.compare ?? 0, +compare, 4, dt);
+    const order = [...block.frames].sort((a, b) => a.z - b.z);
+    let front = 1;
+    for (const frame of block.frames) {
+      const goal = -frame.slot * block.gap;
+      frame.z = still ? goal : toward(frame.z, goal, 3.4, dt);
+      const back = clamp(-frame.z / block.gap, 0, 1), rank = order.indexOf(frame), lift = Math.sin(clamp((goal - frame.z) / block.gap, 0, 1) * Math.PI) * .5;
+      if (!frame.slot) front = 1 - back;
+      frame.group.position.set(0, lift, frame.z);
+      frame.meshes.forEach((mesh, i) => { mesh.renderOrder = -.9 + rank * .3 + i * .1; });
+      const power = block.bright * grown;
+      frame.outline.uniforms.uDim.value = power * (1 - back * (.62 - .3 * block.compare));
+      frame.outline.uniforms.uGlow.value = (1 - back) * .22 * block.compare;
+      frame.inside.uniforms.uDim.value = power * back * (.45 + .3 * block.compare);
+      frame.glass.uniforms.uDim.value = .5 * grown;
+      frame.node.at.set(frame.node.home.x, frame.node.home.y + lift, frame.z + block.box.d / 2);
+      frame.node.shown = 1 - back * (.5 - .3 * block.compare);
+    }
+    // The system takes shape again in whichever frame comes forward
+    for (const id of block.inner) this.nodes[id].shown = .3 + .7 * front;
+    if (still) return;
+    this.sweep(t, dt);
+    // The devices behind are at work too
+    for (const [k, frame] of block.frames.entries()) {
+      const power = frame.inside.uniforms.uDim.value;
+      if (power < .05) continue;
+      for (let i = 0; i < 2; i++) {
+        const lane = (t * .22 + k * .37 + i * .5) % 1, n = Math.floor(t * .22 + k * .37 + i * .5 + k + i) % 3 + 1, link = this.findLink('general', `p${n}`), p = this.linkPoint(link, lane < .5 ? lane * 2 : 2 - lane * 2, this.scratch);
+        this.live.add(p.x, p.y, p.z + frame.z, p.x, p.y, p.z + frame.z, COLORS.teal, power * 1.3, 3, 1);
+      }
+    }
+  }
+  // Mission Control scans all three, and each part glints as the light passes
+  sweep(t, dt) {
+    const {block} = this, {left, right, top, bottom, d} = block.box, watching = this.active === 'watch' || this.hovered === 'watch' || this.step?.sweep;
+    const period = watching ? 4.5 : 9, before = block.sweep;
+    block.sweep = (before + dt / period) % 1;
+    const x = left + (right - left) * clamp(block.sweep / .8, 0, 1), fade = ease(block.sweep * 12) * ease((.8 - block.sweep) * 12);
+    const power = fade * (watching ? 1 : this.active ? 0 : .45) * block.bright * ease((this.time - this.born) / 2 - 1);
+    if (power < .01) return;
+    const near = d / 2, far = -d / 2 - block.gap * 2, add = (a, b, alpha, width) => this.live.add(x, ...a, x, ...b, COLORS.teal, alpha * power, width);
+    add([bottom, near], [top, near], .9, 1.5); add([top, near], [top, far], .5, 1); add([top, far], [bottom, far], .4, 1); add([bottom, far], [bottom, near], .5, 1);
+    const from = this.nodes.watch.at;
+    for (const z of [near, far]) this.live.add(from.x, from.y + .5, from.z, x, bottom, z, COLORS.teal, power * .4, .9);
+    for (const id of block.inner) {
+      const node = this.nodes[id], last = left + (right - left) * clamp(before / .8, 0, 1);
+      if (node.at.x > last && node.at.x <= x) node.flash = Math.max(node.flash, .6 * power);
+    }
   }
 
   // ---- The camera ----
@@ -266,11 +382,15 @@ export class Stage {
     this.aim({x, y, z, far: Math.log(far * grow), cx, cy, yaw, pitch, blur}, now);
   }
   spheres(ids, grow = 1) {
-    return ids.map(id => this.nodes[id]).filter(node => node).map(node => ({at: node.home, r: node.def.r * grow}));
+    return ids.flatMap(id => {
+      if (id !== 'block') return {at: this.nodes[id].home, r: this.nodes[id].def.r * grow};
+      const {left, right, top, bottom, d} = this.block.box;
+      return [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => ({at: new Vector3(x, y, d / 2), r: .1}));
+    });
   }
-  baseYaw() { return (this.phone ? this.scene.phoneView : this.scene.view).yaw; }
   goHome(arrive) {
     const {yaw, pitch} = this.phone ? this.scene.phoneView : this.scene.view, all = this.spheres(Object.keys(this.nodes), 1.05);
+    if (!this.phone) for (const [x, y, z, r] of this.scene.bounds || []) all.push({at: new Vector3(x, y, z), r});
     if (arrive && !this.reduced) {
       this.frame(all, yaw + .55, pitch + .22, 9, true, 1.75);
     }
@@ -292,6 +412,7 @@ export class Stage {
     const {yaw, pitch} = this.phone ? scene.phoneView : scene.view;
     let angle = yaw + clamp(first.x * -.022, -.3, .3) + .12;
     if (scene.free && !this.phone && Math.hypot(first.x, first.z) > 3) angle = clamp(Math.atan2(first.x, first.z) * .55, -1.1, 1.1);
+    if (scene.block && !close) angle = yaw * .55;   // Nearly straight on, so that all three frames read
     this.orbit.yaw = this.orbit.pitch = this.turn = 0;
     if (close) items.forEach(item => { item.r *= this.phone ? 2.5 : 3.1; });
     this.frame(items, this.nearest(angle), pitch * (close ? .75 : 1), close ? 8 : 4);
@@ -302,7 +423,6 @@ export class Stage {
   neighbours(part) {
     const near = new Set(), links = new Set();
     for (const link of Object.values(this.links)) {
-      if (link.def.onlyFolded) continue;
       if (link.from.def.part === part || link.to.def.part === part) { near.add(link.from.id); near.add(link.to.id); links.add(link); }
     }
     return {near, links};
@@ -319,7 +439,9 @@ export class Stage {
     this.signals = [];
     this.litNodes = new Set(Object.values(this.nodes).filter(node => node.def.part === partId).map(node => node.id));
     this.main = nodeId || part.at || [...this.litNodes][0];
+    this.bringForward(this.main);
     this.litLinks = new Set();
+    if (part.frame) part.frame.forEach(id => this.litNodes.add(id));
     for (const run of part.path) this.light(run);
     this.loops = part.path.map((run, i) => ({run, next: this.time + .7 + i * .45}));
     if (part.frame) this.flyTo(part.frame, false);
@@ -343,11 +465,12 @@ export class Stage {
     this.loops = [];
     this.step = step;
     this.litLinks = new Set();
-    this.litNodes = new Set(demo.frame);
-    this.light(step.run);
+    this.litNodes = new Set(step.frame || demo.frame);
+    for (const run of step.runs || [step.run]) this.light(run);
+    this.bringForward(step.front);
     if (step.hold) this.litNodes.add(step.hold);
     this.flyTo(step.frame || demo.frame, false);
-    if (step.run.length) for (let i = 0; i < (step.burst || 1); i++) this.send(step.run, 1, .55 + i * .22, i);
+    (step.runs || [step.run]).forEach((run, k) => { for (let i = 0; i < (step.burst || 1); i++) this.send(run, 1, .55 + i * .22 + k * .5, i); });
   }
 
   // ---- Signals ----
@@ -423,6 +546,7 @@ export class Stage {
     this.live.used = 0;
     if (still) for (const node of Object.values(this.nodes)) node.grown = 1;
 
+    if (this.block) this.updateBlock(t, dt, still);   // Before the nodes: it moves the devices
     for (const node of Object.values(this.nodes)) this.updateNode(node, t, dt, still);
     for (const link of Object.values(this.links)) this.updateLink(link, dt, still);
     this.updateGround(t, dt, still);
@@ -446,28 +570,25 @@ export class Stage {
       if (part === this.hovered) { dim = 1; glow = Math.max(glow, .5); }
       else if (!this.active) dim = this.hoverSet.near.has(node.id) ? .95 : .3;
     }
-    const lost = this.step?.lose === node.id;
-    node.lost = still ? +lost : toward(node.lost, +lost, 4, dt);
-    if (lost) { dim = .32; glow = 0; }
     node.dim = still ? dim : toward(node.dim, dim, 5, dt);
     node.glow = still ? glow : toward(node.glow, glow, 7, dt);
     node.flash = still ? 0 : toward(node.flash, 0, 3.2, dt);
     node.grown = grown;
-    const gone = node.size < .03;
-    u.uDim.value = node.dim * grown * clamp(node.size * 2, 0, 1);
+    u.uDim.value = node.dim * grown * node.shown;
     u.uGlow.value = clamp(node.glow + node.flash * .8, 0, 1.2) * (DENSE[def.shape] || 1);
-    node.group.visible = !gone && grown > 0;
-    const size = def.r * node.size * (.55 + .45 * grown) * (1 + node.flash * .05 - node.lost * .25);
+    node.group.visible = grown > 0;
+    const size = def.r * (.55 + .45 * grown) * (1 + node.flash * .05);
     node.group.position.copy(node.at);
-    if (!still) node.group.position.y += Math.sin(t * .7 + node.seed) * .07;
+    if (!still) node.group.position.y += Math.sin(t * .7 + node.seed) * (def.zone || def.steady ? 0 : .07);
+    if (def.zone) return;
     node.group.scale.setScalar(Math.max(.001, size));
     // Shapes with a front turn it to the viewer
     node.group.rotation.y = this.rig.yaw[0] + Math.sin(t * .35 + node.seed) * .16 + (def.p[0] < 0 ? .22 : -.22);
-    for (const [object, move] of node.moving) move(object, t * (1 - node.lost) + node.seed);
+    for (const [object, move] of node.moving) move(object, t + node.seed);
     if (def.swarm) this.updateSwarm(node, t, still);
-    if (this.floorY !== null && !gone && def.shape) {
-      const y = this.floorY, {x, z} = node.at, power = node.dim * grown * .22 * clamp(node.size, 0, 1);
-      this.live.add(x, node.at.y - def.r * 1.1 * node.size, z, x, y, z, FAINT, power * .8, .7);
+    if (this.floorY !== null && def.shape) {
+      const y = this.floorY, {x, z} = node.at, power = node.dim * grown * .22;
+      this.live.add(x, node.at.y - def.r * 1.1, z, x, y, z, FAINT, power * .8, .7);
       this.live.add(x, y, z, x, y, z, node.tint, power * 1.6, 3, 1);
     }
   }
@@ -507,7 +628,6 @@ export class Stage {
       dim = lit ? 1 : .16;
       glow = lit ? .4 : 0;
     }
-    if (this.step?.lose && (from.id === this.step.lose || to.id === this.step.lose)) { dim = .12; glow = 0; }
     link.dim = still ? dim : toward(link.dim, dim, 5, dt);
     link.glow = still ? glow : toward(link.glow, glow, 6, dt);
     u.uDim.value = link.dim * clamp(Math.min(from.grown, to.grown) * 3, 0, 1);
@@ -518,28 +638,9 @@ export class Stage {
   }
 
   updateGround(t, dt, still) {
-    const u = this.ground.uniforms, goal = this.active ? (this.scene.parts[this.active].sweep ? 1 : .3) : .8;
+    const u = this.ground.uniforms, goal = this.active ? .3 : .8;
     this.groundDim = still ? goal : toward(this.groundDim ?? 0, goal, 4, dt);
     u.uDim.value = this.groundDim * ease((this.time - this.born) / 2 + (still ? 1 : 0));
-    if (!this.scene.ring || still) return;
-    // Mission Control's sweep, and a glint on each part that it passes
-    const angle = t * .5 % TAU, p = this.scratch, q = this.other ||= new Vector3(), power = this.active && !this.scene.parts[this.active].sweep && this.hovered !== 'watch' ? .15 : 1;
-    this.ringPoint(angle, p);
-    this.live.add(p.x, p.y, p.z, p.x, p.y, p.z, COLORS.ink, power * u.uDim.value, 4, 1);
-    for (let i = 0; i < 30; i++) {
-      this.ringPoint(angle - i * .022, p); this.ringPoint(angle - (i + 1) * .022, q);
-      this.live.add(p.x, p.y, p.z, q.x, q.y, q.z, COLORS.teal, power * (1 - i / 30) ** 2 * u.uDim.value, 1.8);
-    }
-    const [cx, , cz] = this.phone ? this.scene.ring.phoneCenter : this.scene.ring.center;
-    for (const node of Object.values(this.nodes)) {
-      if (node.id === 'watch' || node.id === 'others') continue;
-      const passed = ((angle - Math.atan2(node.at.z - cz, node.at.x - cx)) % TAU + TAU) % TAU;
-      if (passed > .3) continue;
-      if (passed < .03) node.flash = Math.max(node.flash, .4 * power);
-      this.ringPoint(angle - passed, p);
-      const fade = (1 - passed / .3) * power * .5 * node.grown;
-      this.live.add(p.x, p.y, p.z, node.at.x, node.at.y, node.at.z, COLORS.teal, fade, 1);
-    }
   }
 
   // A case that waits for a person: one spark that keeps circling
