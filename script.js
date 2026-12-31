@@ -100,12 +100,16 @@ const projects = [
 
 const homepageProjects = ['winnowbox', 'multipaas', 'vizpilot', 'speechcraft', 'carepath', 'genonaut'];
 
+// The magic versions of the site (see magic.py) are the same pages one folder down, so shared files are one folder up.
+const magic = document.documentElement?.dataset.magic;
+const root = magic ? '../' : '';
+
 const grid = document.getElementById('grid');
 const page = grid ? grid.dataset.page : 'setups';
 function renderProject(project) {
   const {slug, name, category, summary, image, alt, video, introduction, overview, features, implementation,
     repo, restricted, live, action, inviteCode, appLinks = [], extraLinks = []} = project;
-  const preview = `<img src="assets/${image}" alt="${alt}">`;
+  const preview = `<img${magic === '2' && !page ? ' loading="lazy"' : ''} src="${root}assets/${image}" alt="${alt}">`;
   if (!page) {
     return `<article class="card"><a href="${slug}.html">
       <div class="thumb">${preview}</div>
@@ -253,6 +257,19 @@ function renderSocialLinks(showLabels) {
 const footer = document.getElementById('site-footer');
 footer.innerHTML = `<nav class="social-links" aria-label="Social media">${renderSocialLinks(true)}</nav>`;
 
+// The wand in the navigation opens the magic versions. Inside one, it's a way back to the same page of the original site.
+const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
+const wandIcon = icon('M3.5 20.5L14 10M16.5 2.5v5M14 5h5M20 11.5v4M18 13.5h4M8.5 3.5v3M7 5h3');
+const magicLinks = magic
+  ? `<a class="magic-button" href="../${page || 'index'}.html" aria-label="Back to the original site" title="Back to the original site">${icon('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11')}</a>`
+  : `<div class="magic" id="magic">
+      <div class="magic-choices" id="magic-choices" hidden>
+        ${[1, 2, 3].map(version => `<a href="${version}/index.html" aria-label="Magic version ${version}" title="Magic version ${version}">${wandIcon}<span>${version}</span></a>`).join('')}
+        <button type="button" class="magic-button" id="magic-close" aria-label="Hide the magic versions" title="Hide">${icon('M9 5l7 7-7 7')}</button>
+      </div>
+      <button type="button" class="magic-button" id="magic-open" aria-expanded="false" aria-controls="magic-choices" aria-label="Magic versions of this site" title="Magic versions of this site">${wandIcon}</button>
+    </div>`;
+
 const home = page ? 'index.html' : '';
 const header = document.getElementById('site-header');
 header.innerHTML = `<div class="brand">
@@ -263,11 +280,28 @@ header.innerHTML = `<div class="brand">
     </div>
   </div>
   <nav class="nav-links" aria-label="Portfolio">
+    ${magicLinks}
     <a href="https://jf4.dev/resume">CV</a>
     <a href="projects.html">Portfolio</a>
     <a href="${home}#about">Bio</a>
     <a href="mailto:joeflack4@gmail.com">Contact</a>
   </nav>`;
+
+if (!magic && globalThis.window) {
+  const [choices, open, close] = ['magic-choices', 'magic-open', 'magic-close'].map(id => document.getElementById(id));
+  const toggle = shown => {
+    choices.hidden = !shown;
+    open.setAttribute('aria-expanded', shown);
+  };
+  open.addEventListener('click', () => toggle(choices.hidden));
+  close.addEventListener('click', () => {
+    toggle(false);
+    open.focus();
+  });
+  document.getElementById('magic').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !choices.hidden) close.click();
+  });
+}
 
 const articleLink = id => ({label: 'Open Article', href: `setups.html?setup=${id}`});
 // `renders` lists the 3D versions in assets/infra/. `phoneRenders` is the same list for small windows.
@@ -295,7 +329,7 @@ const setupSection = document.getElementById('setups');
 const ownPage = page === 'setups';
 if (setupSection) {
   const heading = ownPage ? 'h1' : 'h2';
-  setupSection.innerHTML = `<${heading}>Personal infrastructure</${heading}>
+  setupSection.innerHTML = `<${heading}><span>Personal</span> <span>infrastructure</span></${heading}>
     <div class="setup-controls">
       <div class="setup-tabs" id="setup-tabs" role="tablist" aria-label="Personal infrastructure">
         ${setups.map(({id, name}, index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="setup-panel" aria-selected="${!index}"${index ? ' tabindex="-1"' : ''}>${name}</button>`).join('')}
@@ -308,8 +342,8 @@ if (setupSection) {
     <div class="setup-renders" id="setup-renders" role="group" aria-label="3D version" hidden></div>
     <div id="setup-panel" role="tabpanel" aria-labelledby="tab-${setups[0].id}">
       ${setups.map(({id, image, size, phoneSize, alt}, index) => `<picture class="setup-diagram" id="setup-${id}"${index ? ' hidden' : ''}>
-        <source media="(max-width:900px)" srcset="assets/diagrams/${image}-phone.svg" width="${phoneSize[0]}" height="${phoneSize[1]}">
-        <img src="assets/diagrams/${image}.svg" width="${size[0]}" height="${size[1]}" loading="lazy" decoding="async" alt="${alt}"></picture>`).join('')}
+        <source media="(max-width:900px)" srcset="${root}assets/diagrams/${image}-phone.svg" width="${phoneSize[0]}" height="${phoneSize[1]}">
+        <img src="${root}assets/diagrams/${image}.svg" width="${size[0]}" height="${size[1]}" loading="lazy" decoding="async" alt="${alt}"></picture>`).join('')}
       <div class="setup-stage" id="setup-stage" hidden></div>
       <div class="setup-links" id="setup-links"></div>
       <p class="setup-caption" id="setup-caption" aria-live="polite"></p>

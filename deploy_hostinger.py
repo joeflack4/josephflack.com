@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+import magic
+
 
 SITE_URL = "https://josephflack.com"
 RELEASES = "portfolio-releases"
@@ -21,6 +23,7 @@ ASSET_EXTENSIONS = IMAGE_EXTENSIONS | {".css", ".js", ".woff2"}
 
 def public_files():
     files = [*Path().glob("*.html"), Path("styles.css"), Path("script.js")]
+    files.extend(path for version in magic.VERSIONS for path in Path(version).glob("*.html"))
     files.extend(path for path in Path("assets").rglob("*") if path.suffix in ASSET_EXTENSIONS)
     for path in files:
         if not path.is_file() or path.is_symlink() or not re.fullmatch(r"[\w./-]+", path.as_posix(), re.ASCII):
@@ -37,6 +40,8 @@ def routing_config(release, files):
         r"RewriteRule ^\.well-known/(?:acme-challenge|pki-validation)/[A-Za-z0-9_.-]+$ - [END]" "\n"
         "RewriteRule ^(?:albums|biography|concerts|gallery|sample-page)/?$ / [R=301,L]\n"
         f"RewriteRule ^$ {release}/index.html [END]\n"
+        f"RewriteRule ^({'|'.join(magic.VERSIONS)})$ /$1/ [R=302,L]\n"
+        f"RewriteRule ^({'|'.join(magic.VERSIONS)})/$ {release}/$1/index.html [END]\n"
         f"RewriteRule ^({routes})$ {release}/$1 [END]\n"
         "RewriteRule ^ - [R=404,L]\n"
     ).encode()
@@ -67,6 +72,7 @@ def install_routing_config(ftp, temporary_path, config):
 def verify_release(files, release_id):
     routes = {path.as_posix(): path for path in files}
     routes[""] = Path("index.html")
+    routes.update({f"{version}/": Path(version, "index.html") for version in magic.VERSIONS})
     for route, local in routes.items():
         with urlopen(f"{SITE_URL}/{route}?release={release_id}", timeout=8) as response:
             content = response.read()

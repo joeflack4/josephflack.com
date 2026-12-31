@@ -15,7 +15,7 @@ The site uses plain HTML, CSS and JavaScript with no package install or build st
 | `make deploy-local` | `python3 portfolio.py deploy-local` | Run checks, then serve at http://127.0.0.1:8000/. Stop with Ctrl-C. |
 | `make deploy` | `python3 portfolio.py deploy` | Run local checks, then request a deployment of GitHub's `main` branch. Requires an authenticated GitHub CLI. |
 
-Checks run `script.js` in Node with stand-ins for the project grid and the shared header and footer. They verify the homepage, the project directory, all nine detail pages, local links and assets, page anchors, unique IDs, and image source and alt attributes. Check external destinations and responsive layouts in a browser.
+Checks run `script.js` in Node with stand-ins for the project grid and the shared header and footer. They verify the homepage, the project directory and all nine detail pages, in the original site and each magic version, local links and assets, page anchors, unique IDs, and image source and alt attributes. Check external destinations and responsive layouts in a browser.
 
 ## Editing the site
 
@@ -27,17 +27,25 @@ Checks run `script.js` in Node with stand-ins for the project grid and the share
 - Add `video: {id: '…'}` to a project to show a YouTube player in place of its image, with optional `start` seconds and `list` playlist ID. Keep `image`: it fills in while the player loads or if YouTube fails, and it's used on the homepage card.
 - Edit `socialProfiles` in `script.js` to update a social link. It renders the header icons and the labeled footer on every page, in the order listed.
 - Edit the header template at the end of `script.js` to change the site name or navigation on every page.
-- The scroll animation is in `assets/scroll/`. `forms.js` holds the shapes the strands take, `signal.js` decides which strands go where at each scroll position, `gl.js` draws them, and `signal.css` has the layout and what they reveal. Without WebGL or the script, the page shows everything. Visitors who ask for reduced motion get still drawings.
+- Magic version 3 is in `assets/scroll/`. `forms.js` holds the shapes the strands take, `signal.js` decides which strands go where at each scroll position, `gl.js` draws them, and `signal.css` has the layout and what they reveal. Without WebGL or the script, the page shows everything. Visitors who ask for reduced motion get still drawings.
 - Published images live in `assets/`. The Content Desk image comes from its demo documentation, the Genonaut screenshot is an optimized copy of `media/genonaut/portfolio-screenshots/genonaut-gallery.jpeg` in the content repo, and the XFormTest logo is an optimized copy of `~/Desktop/XFormTest-wordmark.png`. The homepage stickers come from the content repo.
 - Screenshot candidates for Seekr, CarePath and VizPilot are in `media/<project>/portfolio-screenshots/` in the content repo. The CarePath and VizPilot images are optimized copies of `carepath-screens1.png` and `vizpilot-screen.png` there. Copy a selected image into `assets/` and update the corresponding project entry when using one.
 
-### Scroll animation
+### Magic version 1
 
-The homepage plays as one camera shot. `assets/scroll/home.js` holds the camera path and its lengths, `lens.js` the maths, `space.js` the dots (plain WebGL) and `scroll.css` the layout. No library is used.
+Its homepage plays as one camera shot. `assets/scroll/home.js` holds the camera path and its lengths, `lens.js` the maths, `space.js` the dots (plain WebGL) and `scroll.css` the layout. No library is used.
 
 - Place things with CSS. The script puts each element in the world so that it stands exactly where CSS has it when the camera reaches its section. Change `LENGTHS` to make a part longer or shorter.
-- `pages.js` is the lighter version for `projects.html` and the project pages. A new project page needs the same `<style>`, `scroll.css` and `pages.js` lines as the others.
+- `pages.js` is the lighter version for `projects.html` and the project pages. `magic.py` adds them to each page.
 - With `prefers-reduced-motion`, while printing, after Ctrl/Cmd+F, or if the script can't run, the page is an ordinary one with the same content.
+
+### Magic versions
+
+The wand in the navigation opens three other versions of the site at `/1/`, `/2/` and `/3/`, each with its own scroll animation. Inside one, links stay in that version, and the wand becomes a way back to the original page.
+
+- Edit text, projects and the navigation in the root pages, `script.js` and `styles.css` as usual. Then run `python3 magic.py`, which rebuilds the pages in the three folders, and commit them. `make test` fails if they are out of date. Don't edit those folders by hand.
+- `magic.py` lists what each version adds: **1** uses `scroll.css`, `home.js`, `pages.js`, `lens.js` and `space.js` in `assets/scroll/`, **2** uses `editorial.css` and `motion.js`, and **3** uses `signal.css`, `signal.js`, `forms.js` and `gl.js`.
+- To remove a version, take it out of `VERSIONS` and `STYLES` in `magic.py` and out of the list in `magicLinks` in `script.js`, then delete its folder and its files.
 
 ## Production deploys
 

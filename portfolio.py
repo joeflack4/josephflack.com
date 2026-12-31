@@ -7,6 +7,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import magic
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -15,9 +17,12 @@ class Page(HTMLParser):
         self.refs = set()
         self.cards = 0
         self.slug = ""
+        self.magic = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "html":
+            self.magic = attrs.get("data-magic", "")
         if "id" in attrs:
             key = attrs["id"]
             if key in self.ids:
@@ -37,8 +42,12 @@ class Page(HTMLParser):
 def check_page(file, home_ids):
     page = Page()
     page.feed(file.read_text(encoding="utf-8"))
+    folder = file.parent
+    if page.magic != folder.name:
+        raise SystemExit(f"{file}: wrong magic version")
+    root = "../" if page.magic else ""
     content = "setups" if file.stem == "setups" else "grid"
-    if not {content, "site-header", "site-footer"} <= page.ids or not {"styles.css", "script.js"} <= page.refs:
+    if not {content, "site-header", "site-footer"} <= page.ids or not {f"{root}styles.css", f"{root}script.js"} <= page.refs:
         raise SystemExit("Missing page content, shared header or footer, stylesheet or script reference")
 
     # Capture the generated markup without installing a browser or DOM package.
@@ -47,13 +56,13 @@ def check_page(file, home_ids):
             'site-header': {},
             'site-footer': {},
         };
-        const [slug, ids] = process.argv.slice(1);
+        const [slug, ids, magic] = process.argv.slice(1);
         if (ids.includes('grid')) nodes.grid = {dataset: {page: slug}};
         if (ids.includes('setups')) nodes.setups = {};
-        global.document = {getElementById: id => nodes[id] ?? null};
+        global.document = {documentElement: {dataset: magic ? {magic} : {}}, getElementById: id => nodes[id] ?? null};
         require('./script.js');
         process.stdout.write(Object.values(nodes).map(node => node.innerHTML).join(''));
-    """, page.slug, " ".join(sorted(page.ids & {"grid", "setups"}))], text=True)
+    """, page.slug, " ".join(sorted(page.ids & {"grid", "setups"})), page.magic], text=True)
     page.feed(rendered)
     page.close()
     expected = {"index": 6, "projects": 9, "setups": 0}.get(file.stem, 1)
@@ -65,27 +74,39 @@ def check_page(file, home_ids):
         url = urlsplit(ref)
         if url.scheme or url.netloc:
             continue
-        path = Path(unquote(url.path).lstrip("/") or "index.html")
+        path = Path(os.path.normpath(folder / (unquote(url.path) or "index.html")))
         if not path.is_file() or not path.stat().st_size:
             raise SystemExit(f"Missing or empty file: {ref}")
-        if path == Path("index.html") and url.fragment and unquote(url.fragment) not in home_ids:
+        if path == folder / "index.html" and url.fragment and unquote(url.fragment) not in home_ids:
             raise SystemExit(f"Broken anchor: {ref}")
-    return {ref for ref in page.refs if ref.endswith(".html") and ref != "index.html"}
+    # The wand's links to the magic versions, and back, lead out of this set of pages.
+    links = {ref for ref in page.refs if ref.endswith(".html")}
+    away = {ref for ref in links if "/" in ref}
+    if away != ({f"../{file.name}"} if page.magic else {f"{version}/index.html" for version in magic.VERSIONS}):
+        raise SystemExit(f"{file}: wrong links between the original site and the magic versions")
+    return links - away - {"index.html"}
 
 
-def test():
+def check_site(folder):
     home_ids = set()
-    home_links = check_page(Path("index.html"), home_ids) - {"setups.html"}
+    home_links = check_page(folder / "index.html", home_ids) - {"setups.html"}
     if not {"projects.html", "genonaut.html"} <= home_links or "seekr.html" in home_links:
         raise SystemExit("Expected Genonaut and the project directory on the homepage")
-    catalog_links = check_page(Path("projects.html"), home_ids) - {"projects.html"}
+    catalog_links = check_page(folder / "projects.html", home_ids) - {"projects.html"}
     catalog_only = {"content-desk.html", "seekr.html", "xformtest.html"}
     if catalog_links != (home_links - {"projects.html"}) | catalog_only or home_links & catalog_only:
         raise SystemExit("Expected six homepage projects and three more in the directory")
-    check_page(Path("setups.html"), home_ids)
+    check_page(folder / "setups.html", home_ids)
     for link in sorted(catalog_links):
-        check_page(Path(link), home_ids)
-    print("Passed checks for the homepage, project directory, setups page and nine detail pages.", flush=True)
+        check_page(folder / link, home_ids)
+
+
+def test():
+    magic.check()
+    for folder in ("", *magic.VERSIONS):
+        check_site(Path(folder))
+    print("Passed checks for the homepage, project directory, setups page and nine detail pages, "
+          "in the original site and its three magic versions.", flush=True)
 
 
 def main():

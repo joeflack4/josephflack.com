@@ -43,3 +43,8 @@ export function place(anchorInverse, focal, cx, cy, left, top, distance = focal)
   const k = distance / focal;
   return multiply(anchorInverse, [k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1, 0, (left - cx) * k, (top - cy) * k, distance, 1]);
 }
+
+// Leaving for a page without these transitions cancels the one that was starting. That's fine, so it isn't an error.
+globalThis.addEventListener?.('pageswap', ({viewTransition}) => {
+  for (const step of ['updateCallbackDone', 'ready', 'finished']) viewTransition?.[step].catch(() => {});
+});

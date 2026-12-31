@@ -1,0 +1,84 @@
+<!doctype html><html lang="en" data-magic="2"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal infrastructure | Joe Flack</title>
+<link rel="canonical" href="https://josephflack.com/setups.html">
+<meta name="description" content="How Joe Flack’s agents, apps and cloud infrastructure fit together.">
+<script>document.documentElement.classList.toggle('motion', matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 500px)').matches && CSS.supports('overflow: clip'))</script>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../assets/scroll/editorial.css">
+<script src="../assets/scroll/motion.js" defer></script></head>
+<body><div class="outer" id="outer">
+<main class="canvas" id="canvas" data-layout="sticker"><div class="shell">
+
+<header class="site-nav" id="site-header"></header>
+
+<section class="setups own-page" id="setups"></section>
+
+<section class="article" data-article="agentic" hidden>
+<h2>How it works</h2>
+<p>I run coding agents on a laptop, a desktop and in the cloud, and each one has the same setup. A general orchestrator takes requests and passes them on. Each project has its own orchestrator that plans, hands out work and checks the results. Sub-agents do one job each, such as building a feature, testing it or looking something up.</p>
+<p>Everything else sits outside those devices, because all of them share it. From my phone, I use the Claude and ChatGPT apps. I wrote more about how the agents are organized and controlled in <a href="https://github.com/joeflack4/personal-projects/blob/main/docs/agent-setup.md">my agent setup notes</a>.</p>
+
+<h2>Context engineering</h2>
+<p>An agent is only as good as what it knows when it starts. I spread that knowledge over several sources, so that each agent loads what its job needs and nothing more.</p>
+<h3>Knowledge base (KB)</h3>
+<p>My notes, plans and backlog live mainly in WorkFlowy, where agents can look things up. I’m also integrating Dynalist and Obsidian.</p>
+<h3>Skills</h3>
+<p>A skill is a set of instructions for a task that comes back. I have about 50. A typical one covers a single job from start to finish: record a demo video of an app, upload a video to YouTube, file an issue in the right repo, or speak a short alert on my computer and phone. One skill keeps the others the same on every computer.</p>
+<h3>MCP</h3>
+<p>MCP connects agents to other services. Most of my connections run in the cloud: Gmail, Google Drive, Docs, Sheets and Calendar, Todoist and Notion. WorkFlowy’s runs locally.</p>
+<h3>RAG</h3>
+<p><a href="carepath.html">CarePath</a> has retrieval in the classic sense: its guideline search finds passages in public documents by meaning, with LangGraph and pgvector. I also use a more dynamic form. Agents call the APIs of my own apps and get current data at the moment they need it, instead of searching a copy.</p>
+<h3>Docs</h3>
+<p>Longer guides are plain files, kept in each repo and in one shared folder for what applies everywhere, such as how I create and deploy an app. Skills and <code>AGENTS.md</code> files link to them, so an agent opens a guide only when the task calls for it.</p>
+<h3>AGENTS.md</h3>
+<p>These are the standing instructions that agents read before they start. Claude Code calls its version <code>CLAUDE.md</code>. Mine come in three levels:</p>
+<ul>
+<li><strong>Root:</strong> rules for every project, such as when to ask me first.</li>
+<li><strong>Repo:</strong> how to run, test and deploy that project.</li>
+<li><strong>Folder:</strong> details for one part of a larger repo, such as <a href="genonaut.html">Genonaut</a>’s frontend, database or tests.</li>
+</ul>
+
+<h2>Schedules</h2>
+<p>Some work starts without me. Scheduled agents sync files between computers, check how much of my GitHub Actions quota is used, and collect ideas for articles and videos. A job that could run on two computers is claimed by one of them first, so that it runs only once.</p>
+
+<h2>Mission Control</h2>
+<p>Mission Control shows what all these agents are doing: which sessions are running, which sub-agents they started, what needs me and what it costs. I use <a href="https://github.com/joeflack4/mission-control-center">my fork</a> of the open-source <a href="https://github.com/builderz-labs/mission-control">Mission Control by Builderz Labs</a>. The fork adds this tree of agents, the cost of each skill, and checks on what agents say they finished.</p>
+<img src="../assets/mission-control.webp" width="1440" height="650" loading="lazy" decoding="async" alt="Mission Control's agent tree with demo data: sessions and their sub-agents, with status, model, tokens and estimated cost">
+
+<h2>Project boards</h2>
+<p>Every project has a GitHub board. Agents file what they find as issues, with a priority and an effort, and move them along as they work. That gives me one ordered list for each project, and gives agents a place to pick up the next task. Examples: <a href="https://github.com/users/joeflack4/projects/19">CarePath</a>, <a href="https://github.com/users/joeflack4/projects/23">MultiPaaS</a> and <a href="https://github.com/users/joeflack4/projects/32">SpeechCraft</a>.</p>
+
+<h2>Collaborators</h2>
+<p>Agent-to-agent (A2A) links are for working with other people’s agents. A request that arrives through another agent doesn’t count as my approval, so anything that spends money, contacts people or is hard to undo still waits for me.</p>
+</section>
+
+<section class="article" data-article="apps" hidden>
+<h2>The general setup</h2>
+<p>My agentic apps follow one pattern. Each has its own frontend, backend and data store, usually Postgres, and runs in the cloud. The agent work is kept apart from the app: a separate MultiPaaS node calls the model, applies the rules and keeps the history, while the app keeps its users, its data and its screens. Every app gets its own node, with its own database and keys, so the apps stay apart from each other.</p>
+
+<h2>MultiPaaS</h2>
+<p>MultiPaaS is the agent layer I built for these apps. An app asks its node to do something. The node calls the model, limits the cost, and stops to wait for a person when an action needs approval. A node can also serve a control center that shows what agents did, what is waiting and what it cost. <a href="multipaas.html">See the MultiPaaS project page</a>.</p>
+<img src="../assets/multipaas.png" width="1280" height="900" loading="lazy" decoding="async" alt="MultiPaaS demo dashboard with agent runs, approvals and costs">
+
+<h2>Mission Control</h2>
+<p>MultiPaaS watches the agents inside my apps. Mission Control watches the agents that build them: their sessions, sub-agents, status and cost. It’s an open-source project <a href="https://github.com/builderz-labs/mission-control">by Builderz Labs</a>, and I run <a href="https://github.com/joeflack4/mission-control-center">my own fork</a>.</p>
+<img src="../assets/mission-control.webp" width="1440" height="650" loading="lazy" decoding="async" alt="Mission Control's agent tree with demo data: sessions and their sub-agents, with status, model, tokens and estimated cost">
+
+<h2>The apps</h2>
+<ul>
+<li><strong><a href="vizpilot.html">VizPilot</a>:</strong> its agent helps people explore data and build charts.</li>
+<li><strong><a href="carepath.html">CarePath</a>:</strong> its agent looks into rejected lab results and asks staff to approve a fix. All the patient data is synthetic.</li>
+<li><strong><a href="speechcraft.html">SpeechCraft</a>:</strong> its node runs the help assistant, which answers from the player wiki. The game saves its worlds as files instead of in Postgres.</li>
+</ul>
+
+<h2>Models</h2>
+<p>The nodes use a language model through Hugging Face. For quick choices from a fixed list, CarePath also asks Jev, a small decision model, for a second opinion. SpeechCraft can use it too, to turn what a player says into an action.</p>
+
+<h2>Deploying</h2>
+<p>The live apps run on Google Cloud Run, and GitHub Actions deploys them. Services scale down when nobody is using them, which keeps small apps cheap. For CarePath’s larger setup on AWS, Terraform describes the network, the Kubernetes cluster and the databases, so that all of it can be created for a test and taken down again. The CarePath tab above shows that setup.</p>
+</section>
+<footer class="footer social-footer" id="site-footer"></footer></div></main></div>
+
+<script src="../script.js"></script></body></html>
