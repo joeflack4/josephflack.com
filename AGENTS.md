@@ -13,6 +13,7 @@
 - Describe the product, its features and its implementation separately. Verify technical claims in the project’s source or docs. Use generic hosting descriptions for simple deployments and distinguish a documented architecture from the live configuration.
 - Use synthetic or public demo data in screenshots. Copy selected visuals into `assets/` and set accurate alt text in the project record. The [README](README.md#editing-the-site) records the source locations for the recent logos and screenshot options.
 - For visible changes, check the homepage, directory and affected detail pages in a browser at desktop and phone widths. Include the directory’s **See more** links and the shared footer. The static tests do not check layout or external destinations.
+- The pages in `1/`, `2/` and `3/` are built from the root pages by `magic.py`. After changing a root page, run `python3 magic.py` and commit the result. Check a visible change in the magic versions too.
 
 ## Production hosting
 
