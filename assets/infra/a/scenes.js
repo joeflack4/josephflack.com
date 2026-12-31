@@ -217,7 +217,7 @@ const scale = {
     {id: 'tdb-pad', level: 2, w: 1.7, d: 1.5, at: [6.3, .9], phone: [3.95, 1.05], phoneSize: [1.5, 1.5], color: INK, quiet: true},
     {id: 'hub', level: 3, name: 'Data hub', w: 9, d: 3.5, phoneSize: [5.8, 4], color: VIOLET,
       text: 'Takes in health data from outside, checks it, maps it to FHIR and loads it into Postgres. A person fixes and replays whatever was rejected.',
-      facts: [['Takes', 'HL7 v2 lab messages, CSV eligibility files, X12-style claims'], ['Checked on AWS', '21 of 21 end-to-end checks passed']]},
+      facts: [['Takes', 'HL7 v2 lab messages, CSV eligibility files, X12-style claims']]},
     {id: 'hdb-pad', level: 3, w: 1.7, d: 1.7, at: [6.3, 0], phone: [3.95, 0], phoneSize: [1.5, 1.6], color: INK, quiet: true},
     {id: 'base', level: 4, name: 'Foundation', w: 13.6, d: 3.9, phoneSize: [8.8, 4.2], color: '#8fb4c9',
       text: 'Everything above is built from code, and removed the same way. Each service has its own role and can read only its own secrets.',
@@ -273,7 +273,7 @@ const scale = {
     {id: 'secrets', layer: 'base', kind: 'vault', icon: 'lu-key-round', name: 'Secrets', hint: 'Each service reads only its own', at: [1.6, .5], phone: [1.2, 1.1], color: TEAL,
       text: 'Kept in AWS Parameter Store, and out of Terraform’s state. Each service’s role can read only its own.'},
     {id: 'logs', layer: 'base', kind: 'sheets', name: 'Audit log', hint: 'Who did what in the cluster', at: [4.6, .5], phone: [3.2, 1.1], color: TEAL,
-      text: 'The cluster’s audit log records who asked it to do what. It’s the only log collection that was switched on in this test.'},
+      text: 'The cluster’s audit log records who asked it to do what. It’s the only log collection that this setup switches on.'},
   ],
   wires: [
     ['browser', 'cdn', {ghost: true, dash: true}], ['cdn', 'page', {ghost: true, dash: true}], ['cdn', 'lb', {ghost: true, dash: true}],
