@@ -80,7 +80,7 @@ def check_page(file, home_ids):
         if path == folder / "index.html" and url.fragment and unquote(url.fragment) not in home_ids:
             raise SystemExit(f"Broken anchor: {ref}")
     # The wand's links to the magic versions, and back, lead out of this set of pages.
-    links = {ref for ref in page.refs if ref.endswith(".html")}
+    links = {ref for ref in page.refs if ref.endswith(".html") and ":" not in ref}
     away = {ref for ref in links if "/" in ref}
     if away != ({f"../{file.name}"} if page.magic else {f"{version}/index.html" for version in magic.VERSIONS}):
         raise SystemExit(f"{file}: wrong links between the original site and the magic versions")
