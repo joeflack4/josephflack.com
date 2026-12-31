@@ -186,10 +186,10 @@ function start(still) {
   // For visitors who ask for less motion: the same forms, drawn once in place behind the page.
   function drawStills() {
     let pictures = [];
-    let width;
+    let width, height;
     const draw = () => {
-      if (main.clientWidth === width) return;
-      width = main.clientWidth;
+      if (main.clientWidth === width && main.offsetHeight === height) return;
+      [width, height] = [main.clientWidth, main.offsetHeight];
       for (const picture of pictures) main.removeChild(picture);
       measure();
       pictures = stills.map(([stop, top, bottom]) => {
@@ -211,7 +211,7 @@ function start(still) {
       main.prepend(...pictures);
     };
     draw();
-    addEventListener('resize', draw);
+    new ResizeObserver(draw).observe(main);
   }
 
   let last = 0, lastScroll = scrollY, energy = 0, fade = 0, stale = false, moved = 0, slow = 0, skip = false, out = -1;
