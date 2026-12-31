@@ -3,15 +3,17 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, ColorManagement, Group, LinearSRGBColorSpace, Mesh, PerspectiveCamera, Points, Scene, Vector3, WebGLRenderer
 } from './vendor/three-0.188.0.min.js';
 import {Lines, look, sharedUniforms, skyMaterial, starMaterial} from './gl.js';
-import {shapes} from './shapes.js';
+import {shapes as plain} from './shapes.js';
+import {logos} from './logos.js';
 import {scenes} from './scenes.js';
 
 const TAU = Math.PI * 2;
+const shapes = {...plain, ...logos};
 const COLORS = {ink: [.87, .93, .97], teal: [.376, .878, .851], amber: [1, .769, .42], violet: [.725, .635, 1]};
 const FAINT = [.36, .5, .58];
 const FOV = 32, HALF = Math.tan(FOV * Math.PI / 360);
 // Shapes with many lines close together need less glow each
-const DENSE = {actions: .35, claude: .4, openai: .4, books: .6, mind: .3, neurons: .4};
+const DENSE = {claude: .4, openai: .4, books: .6, mind: .3};
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const toward = (value, goal, rate, dt) => goal + (value - goal) * Math.exp(-rate * dt);
@@ -121,7 +123,7 @@ export class Stage {
   place(def) { return this.phone ? def.m : def.p; }
 
   addNode(id, def, index) {
-    const tint = COLORS[def.color || 'teal'], material = look(this.shared, tint);
+    const tint = COLORS[def.color || 'teal'], material = look(this.shared, tint, {width: logos[def.shape] ? .8 : 1});
     const node = this.nodes[id] = {
       id, def, tint, material, at: new Vector3(...this.place(def)), home: new Vector3(...this.place(def)), moving: [], bots: [],
       dim: 0, glow: 0, flash: 0, delay: .15 + index * .1, grown: 0, shown: 1, seed: index * 1.7
@@ -200,11 +202,11 @@ export class Stage {
 
   findLink(a, b) { return this.links[`${a}>${b}`] || this.links[`${b}>${a}`]; }
 
-  // The disc under the apps
-  addGround({disc}) {
+  // What a system stands on: the disc under the apps, or the Kubernetes helm with Kafka's topics round its hub
+  addGround({disc, helm}) {
     this.ground = look(this.shared, COLORS.teal);
     this.trash.push(this.ground);
-    const lines = new Lines(600);
+    const lines = new Lines(1400);
     this.floorY = null;
     if (disc && !this.phone) {
       this.floorY = disc.y;
@@ -220,6 +222,19 @@ export class Stage {
         const a = i / 48 * TAU, r = disc.radii.at(-1), long = i % 4 ? .25 : .7;
         lines.add(Math.cos(a) * r * 1.22, disc.y, Math.sin(a) * r, Math.cos(a) * (r + long) * 1.22, disc.y, Math.sin(a) * (r + long), FAINT, .5, .8);
       }
+    }
+    if (helm && !this.phone) {
+      const {y, wide, plate, network, topics} = this.scene.helm, at = (r, a) => [Math.cos(a) * r * wide, Math.sin(a) * r];
+      const line = ([x, z], [u, w], color, alpha, width, level = y) => lines.add(x, level, z, u, level, w, color, alpha, width);
+      const corner = i => at(plate, (i / 7 + .25) * TAU);
+      this.floorY = y;
+      for (let i = 0; i < 7; i++) {
+        const a = corner(i), b = corner(i + 1), inset = p => p.map(v => v * .965);
+        line(a, b, COLORS.teal, .85, 1.5); line(inset(a), inset(b), COLORS.teal, .3, .9);
+        line(a.map(v => v * .52), a.map(v => v * .965), COLORS.teal, .2, .9);   // The spokes of the helm
+      }
+      for (let i = 0; i < 180; i++) if (i % 2) line(at(network, i / 180 * TAU), at(network, (i + 1.1) / 180 * TAU), COLORS.ink, .42, 1);
+      for (const {r, y: level, color} of topics) for (let i = 0; i < 120; i++) line(at(r, i / 120 * TAU), at(r, (i + 1) / 120 * TAU), COLORS[color], .5, 1, level);
     }
     lines.commit();
     this.trash.push(lines.geometry);
@@ -383,7 +398,7 @@ export class Stage {
   }
   spheres(ids, grow = 1) {
     return ids.flatMap(id => {
-      if (id !== 'block') return {at: this.nodes[id].home, r: this.nodes[id].def.r * grow};
+      if (id !== 'block') return {at: this.nodes[id].home, r: (this.nodes[id].def.room || this.nodes[id].def.r) * grow};
       const {left, right, top, bottom, d} = this.block.box;
       return [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => ({at: new Vector3(x, y, d / 2), r: .1}));
     });
@@ -441,7 +456,7 @@ export class Stage {
     this.main = nodeId || part.at || [...this.litNodes][0];
     this.bringForward(this.main);
     this.litLinks = new Set();
-    if (part.frame) part.frame.forEach(id => this.litNodes.add(id));
+    for (const id of [...part.frame || [], ...part.also || []]) this.litNodes.add(id);
     for (const run of part.path) this.light(run);
     this.loops = part.path.map((run, i) => ({run, next: this.time + .7 + i * .45}));
     if (part.frame) this.flyTo(part.frame, false);
@@ -570,20 +585,26 @@ export class Stage {
       if (part === this.hovered) { dim = 1; glow = Math.max(glow, .5); }
       else if (!this.active) dim = this.hoverSet.near.has(node.id) ? .95 : .3;
     }
+    if (this.step?.lose === node.id) { dim = .1; glow = 0; }
     node.dim = still ? dim : toward(node.dim, dim, 5, dt);
     node.glow = still ? glow : toward(node.glow, glow, 7, dt);
     node.flash = still ? 0 : toward(node.flash, 0, 3.2, dt);
     node.grown = grown;
     u.uDim.value = node.dim * grown * node.shown;
-    u.uGlow.value = clamp(node.glow + node.flash * .8, 0, 1.2) * (DENSE[def.shape] || 1);
+    u.uGlow.value = clamp(node.glow + node.flash * .8, 0, 1.2) * (DENSE[def.shape] || (logos[def.shape] ? .55 : 1));
     node.group.visible = grown > 0;
     const size = def.r * (.55 + .45 * grown) * (1 + node.flash * .05);
     node.group.position.copy(node.at);
-    if (!still) node.group.position.y += Math.sin(t * .7 + node.seed) * (def.zone || def.steady ? 0 : .07);
-    if (def.zone) return;
+    if (!still) node.group.position.y += Math.sin(t * .7 + node.seed) * (def.sign || def.steady ? 0 : .07);
+    if (def.sign) return;
     node.group.scale.setScalar(Math.max(.001, size));
     // Shapes with a front turn it to the viewer
     node.group.rotation.y = this.rig.yaw[0] + Math.sin(t * .35 + node.seed) * .16 + (def.p[0] < 0 ? .22 : -.22);
+    if (logos[def.shape]) {
+      // A logo keeps most of its face to the viewer, also when the scene is turned
+      const {yaw, pitch} = this.seen || {yaw: this.rig.yaw[0], pitch: 0};
+      node.group.rotation.set(-pitch * .55, this.rig.yaw[0] + (yaw - this.rig.yaw[0]) * .8 + (def.p[0] < 0 ? .1 : -.1), 0, 'YXZ');
+    }
     for (const [object, move] of node.moving) move(object, t + node.seed);
     if (def.swarm) this.updateSwarm(node, t, still);
     if (this.floorY !== null && def.shape) {
@@ -628,6 +649,8 @@ export class Stage {
       dim = lit ? 1 : .16;
       glow = lit ? .4 : 0;
     }
+    if (this.step?.lose && [from.id, to.id].includes(this.step.lose)) { dim = .1; glow = 0; }
+    if (def.planned && !this.step?.join) { dim *= this.active && this.litLinks.has(link) ? .8 : .7; glow *= .4; }
     link.dim = still ? dim : toward(link.dim, dim, 5, dt);
     link.glow = still ? glow : toward(link.glow, glow, 6, dt);
     u.uDim.value = link.dim * clamp(Math.min(from.grown, to.grown) * 3, 0, 1);
@@ -641,6 +664,20 @@ export class Stage {
     const u = this.ground.uniforms, goal = this.active ? .3 : .8;
     this.groundDim = still ? goal : toward(this.groundDim ?? 0, goal, 4, dt);
     u.uDim.value = this.groundDim * ease((this.time - this.born) / 2 + (still ? 1 : 0));
+    const {helm} = this.scene;
+    if (!helm || this.phone) return;
+    // Messages wait their turn on each topic
+    const bright = !this.active || this.litNodes.has('kafka') ? 1 : .15;
+    this.flow = still ? bright : toward(this.flow ?? 0, bright, 4, dt);
+    helm.topics.forEach(({r, y, color}, k) => {
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * TAU + k + t * (.2 - k * .035), spread = .045 + .02 * (i % 3), power = this.flow * u.uDim.value / Math.max(.3, this.groundDim);
+        for (let j = 0; j < 3; j++) {
+          const p = a - spread * j, q = p - spread;
+          this.live.add(Math.cos(p) * r * helm.wide, y, Math.sin(p) * r, Math.cos(q) * r * helm.wide, y, Math.sin(q) * r, COLORS[color], power * (1 - j * .3), 2.6 - j * .6);
+        }
+      }
+    });
   }
 
   // A case that waits for a person: one spark that keeps circling
@@ -664,10 +701,11 @@ export class Stage {
         spring[1] += (stiff * stiff * (spring[2] - spring[0]) - 2 * stiff * spring[1]) * h;
         spring[0] += spring[1] * h;
       }
-      if (this.scene.free && !this.phone && !this.active && !this.hovered && !this.resting) this.turn = Math.sin((this.swing = (this.swing || 0) + dt * .11)) * .34;
+      if (this.scene.free && !this.phone && !this.active && !this.hovered && !this.resting) this.turn = Math.sin((this.swing = (this.swing || 0) + dt * .11)) * (this.scene.swing || .34);
     }
     const sway = this.reduced ? 0 : Math.sin(this.time * .16) * .05;
     const yaw = rig.yaw[0] + this.orbit.yaw + this.lean.yaw + this.turn + sway, pitch = clamp(rig.pitch[0] + this.orbit.pitch + this.lean.pitch, -.35, 1.25), far = Math.exp(rig.far[0]);
+    this.seen = {yaw, pitch};
     const {camera, size: [w, h]} = this, x = rig.x[0], y = rig.y[0], z = rig.z[0];
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * far, y + Math.sin(pitch) * far, z + Math.cos(yaw) * Math.cos(pitch) * far);
     camera.lookAt(x, y, z);

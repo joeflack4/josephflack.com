@@ -51,8 +51,9 @@ void main() {
   gl_FragColor = vec4(light * edge * vC.a * uAlpha * uDim * vFog * dash * tip * (1. + uGlow * .7), 1.);
 }`;
 const FILL_VERTEX = `
-varying vec3 vN, vV;
+attribute float aTone; attribute vec3 aPaint; varying vec3 vN, vV, vPaint; varying float vTone;
 void main() {
+  vTone = aTone; vPaint = aPaint;
   vec4 p = modelViewMatrix * vec4(position, 1.);
   vN = normalMatrix * normal; vV = -p.xyz;
   gl_Position = projectionMatrix * p;
@@ -60,12 +61,16 @@ void main() {
 const FILL_FRAGMENT = `
 precision highp float;
 uniform vec3 uTint; uniform float uDim, uGlow;
-varying vec3 vN, vV;
+varying vec3 vN, vV, vPaint; varying float vTone;
 void main() {
   vec3 n = normalize(vN), v = normalize(vV);
   float rim = pow(1. - abs(dot(n, v)), 2.4), top = .5 + .5 * n.y;
   vec3 color = mix(vec3(.038, .066, .104), vec3(.058, .098, .145), top);
   color += uTint * (rim * (.10 + .30 * uGlow) + .035 * top + .06 * uGlow);
+  // A body with a tone is painted: in a color of its own or in the tint, or in white above 1
+  if (dot(n, v) < 0.) n = -n;
+  float light = .62 + .5 * max(0., dot(n, normalize(vec3(-.4, .6, .75))));
+  color = mix(color, (vTone > 1. ? vec3(.9, .95, .98) : dot(vPaint, vPaint) > 0. ? vPaint : uTint) * light, min(vTone, 1.) * (vTone > 1. ? .95 : .8));
   gl_FragColor = vec4(color, smoothstep(.02, .75, uDim));
 }`;
 const additive = {

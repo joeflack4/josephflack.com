@@ -8,7 +8,7 @@ const PLAY = '<svg class="play" viewBox="0 0 10 11" aria-hidden="true"><path d="
 const ICONS = {close: icon('M4 4l8 8M12 4l-8 8'), back: icon('M10 3L5 8l5 5'), next: icon('M6 3l5 5-5 5')};
 
 // How far a shape goes beyond its radius, so that its name clears it
-const REACH = {mind: 1.4, planner: 1.12, charts: .92, pulse: .92, voxels: .92, pages: 1.25, neurons: 1.05, gauge: .95};
+const REACH = {mind: 1.4, planner: 1.12, charts: .92, pulse: .92, voxels: .92, pages: 1.25, gauge: .95, huggingface: 1.05, drum: 1.2, kafka: 1.2, gear: 1.05, chat: 1.05, temporal: 1.1, helm: 1.1, future: 1.15, intake: 1.05};
 
 function make(tag, className, parent) {
   const element = document.createElement(tag);
@@ -65,7 +65,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
       const main = part.at || nodes[0]?.[0];
       nodes.sort(([a], [b]) => (b === main) - (a === main));
       for (const [nodeId, node] of nodes) {
-        const button = make('button', `spot${node.big ? ' big' : ''}${node.zone ? ' title' : ''}${node.beside ? ' beside' : ''}`, item);
+        const button = make('button', `spot${node.big ? ' big' : ''}${node.sign ? ' title' : ''}${node.beside ? ' beside' : ''}`, item);
         button.type = 'button';
         button.dataset.color = node.color || 'teal';
         const label = make('span', 'label', button);
@@ -239,12 +239,12 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
         alpha = (stage.active ? near ? 1 : .16 : stage.hovered ? stage.hoverSet.near.has(spot.nodeId) || picked ? 1 : .35 : 1) * node.grown * (.4 + .6 * node.shown);
       }
       const place = stage.spot(at, r), width = spot.nodeId ? Math.max(phone ? 40 : 34, place.r * 2.1) : 0;
-      if (spot.nodeId && !spot.node.zone) {
+      if (spot.nodeId && !spot.node.sign) {
         const size = `${Math.round(width)}px`;
         if (spot.size !== size) element.style.width = element.style.height = spot.size = size;
       }
       const inside = place.front && place.x > -60 && place.x < w + 60 && place.y > -40 && place.y < h + 60;
-      const boxed = spot.nodeId && !spot.node.zone, x = boxed ? place.x - width / 2 : place.x, y = boxed ? place.y - width / 2 : place.y;
+      const boxed = spot.nodeId && !spot.node.sign, x = boxed ? place.x - width / 2 : place.x, y = boxed ? place.y - width / 2 : place.y;
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${boxed ? '' : spot.tag ? ' translate(-50%,-50%)' : ' translateY(-115%)'}`;
       element.style.opacity = inside ? alpha.toFixed(2) : 0;
       if (boxed && inside && !spot.node.beside) {
