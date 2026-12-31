@@ -401,7 +401,7 @@
   }
 
   /* 3D version 2 fades into the page's own colour at its edges */
-  .setups:has([data-render=b][aria-pressed=true]) {
+  .setups:has([data-version=b]) {
     background: var(--bg);
   }
 
