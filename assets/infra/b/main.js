@@ -213,7 +213,7 @@ export function mount(container, {scene = 'agentic', links = {}} = {}) {
   on(root, 'pointerleave', () => { stage.leanTo = [0, 0]; rest = 0; });
   on(root, 'click', event => {
     if (dragged) return;
-    if (open && !event.target.closest('.spot') && !panel.contains(event.target)) close(false);
+    if (open && !event.target.closest('.spot') && !panel.contains(event.target) && !actions.contains(event.target)) close(false);
   });
 
   // ---- Frames ----
