@@ -309,17 +309,17 @@ const setups = [
   {
     id: 'agentic', name: 'My agentic dev setup', image: 'agentic-setup', size: [1160, 704], phoneSize: [380, 820],
     alt: 'A laptop, a desktop and the cloud each run the same setup: a general orchestrator directs project orchestrators and their sub-agents. Context engineering feeds it with a knowledge base, skills, MCP, RAG and docs. A phone with Claude and ChatGPT, schedules and an A2A link to collaborators reach it from outside. Mission Control and project boards show the work.',
-    renders: ['a', 'b'], phoneRenders: ['a'], links: [articleLink('agentic')]
+    renders: ['b'], phoneRenders: ['a'], links: [articleLink('agentic')]
   },
   {
     id: 'apps', name: 'My typical agentic app infra', image: 'agent-apps', size: [1160, 730], phoneSize: [380, 952],
     alt: 'VizPilot, CarePath and SpeechCraft each run in the cloud with a frontend, a backend, a data store and their own MultiPaaS node with a control center. The nodes use an LLM on Hugging Face. CarePath, and optionally SpeechCraft, also call the Jev decision model. GitHub Actions deploys to Cloud Run, and Terraform builds the AWS side.',
-    renders: ['a', 'b'], phoneRenders: ['a'], links: [articleLink('apps')]
+    renders: ['b'], phoneRenders: ['a'], links: [articleLink('apps')]
   },
   {
     id: 'scale', name: 'CarePath: scalability example', image: 'carepath-aws', size: [1160, 760], phoneSize: [380, 1180],
     alt: 'CarePath on AWS: CloudFront, designed but not deployed, and a load balancer lead to a Kubernetes cluster with the app, Temporal-driven agents that call Bedrock, and a data hub of Kafka, Airflow and dbt, backed by MongoDB and Postgres. Terraform builds it.',
-    renders: ['a'], phoneRenders: ['a'], links: [{label: 'CarePath project page', href: 'carepath.html'}]
+    renders: ['a', 'b'], phoneRenders: ['a'], links: [{label: 'CarePath project page', href: 'carepath.html'}]
   }
 ];
 const cubeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/><path class="hidden-edges" d="M12 12V2M12 12l-9 5M12 12l9 5"/></svg>';
@@ -385,6 +385,7 @@ if (setupSection && globalThis.window) {
     renderButtons.hidden = !interactive || renders().length < 2;
     renderButtons.innerHTML = renders().map((id, index) => `<button type="button" data-render="${id}" aria-pressed="${id === view}" aria-label="3D version ${index + 1}">${cubeIcon}#${index + 1}</button>`).join('');
     stage.hidden = !interactive;
+    stage.dataset.version = view;
     document.querySelectorAll('[data-article]').forEach(article => { article.hidden = article.dataset.article !== setup.id; });
     const link = byId('setup-page');
     if (link) link.href = `setups.html?setup=${setup.id}&view=${view}`;
