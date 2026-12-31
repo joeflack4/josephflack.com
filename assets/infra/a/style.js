@@ -19,7 +19,8 @@ export default `
 .infra-a .label.plate{font-size:15px;font-weight:700;letter-spacing:-.005em;color:var(--c);text-align:right}
 .infra-a .label.plate small{display:block;font-size:12.5px;font-weight:400;color:#c3d3e0}
 .infra-a .label.big{font:700 19px ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;color:var(--ink);text-align:center}
-.infra-a .label.frame{font-size:12.5px;font-weight:500;color:#8ecfd0}
+.infra-a .label.frame{font-size:13px;font-weight:600;color:var(--c)}
+.infra-a .label.wire{padding:2px 10px;border-radius:99px;background:#0d1a27;box-shadow:inset 0 0 0 1px var(--teal);color:var(--teal);font-weight:700;text-shadow:none}
 .infra-a .bar{position:absolute;left:4px;right:4px;bottom:6px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;pointer-events:none}
 .infra-a .bar>*{pointer-events:auto}
 .infra-a .tip{margin-left:4px;font-size:13px;color:var(--muted);pointer-events:none}
